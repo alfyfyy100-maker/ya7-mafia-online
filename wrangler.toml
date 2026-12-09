@@ -7,13 +7,14 @@
 ##  الجديد في v174: ربط RVB_ROOM + وسم الترحيل v19 (أحمر ضد أزرق أونلاين)
 ##  الجديد في v205: ربط SALALEM_ROOM + وسم الترحيل v20 (سلالم وثعابين أونلاين)
 ##  الجديد في v270: ربط MAZAD_ROOM + وسم الترحيل v21 (مزاد العشرين أونلاين)
+##  الجديد في v274: ربط JACKAROO_ROOM + وسم الترحيل v22 (جاكارو أونلاين)
 ## ════════════════════════════════════════════════════════════════
 
 name = "ya7-mafia-online"
 main = "worker.js"
 compatibility_date = "2025-05-01"
 
-## ── Durable Objects: عشرون ربطة ──
+## ── Durable Objects: اثنتان وعشرون ربطة ──
 [[durable_objects.bindings]]
 name = "MAFIA_ROOM"
 class_name = "MafiaRoom"
@@ -110,6 +111,11 @@ class_name = "SalalemRoom"
 name = "MAZAD_ROOM"
 class_name = "MazadRoom"
 
+# ── جديد في v274: غرفة جاكارو ──
+[[durable_objects.bindings]]
+name = "JACKAROO_ROOM"
+class_name = "JackarooRoom"
+
 ## ── قاعدة D1 ──
 [[d1_databases]]
 binding = "DB"
@@ -201,6 +207,13 @@ new_sqlite_classes = ["SalalemRoom"]
 [[migrations]]
 tag = "v21"
 new_sqlite_classes = ["MazadRoom"]
+
+# ── v22: جاكارو أونلاين (v274) ──
+# v21 محجوز للمزاد. الوسوم تُضاف فقط ولا تُعدَّل — تعديل وسم قديم أو
+# تكراره يفشل النشر كله (خطأ 10074).
+[[migrations]]
+tag = "v22"
+new_sqlite_classes = ["JackarooRoom"]
 
 ## ════════════════════════════════════════════════════════════════
 ##  الأسرار لا تُكتب هنا أبدًا — من لوحة Cloudflare أو:

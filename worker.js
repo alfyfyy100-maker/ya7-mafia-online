@@ -1176,6 +1176,7 @@ function roomNS(env, g) {
     case 'redvsblue': return env.RVB_ROOM;
     case 'salalem':   return env.SALALEM_ROOM;
     case 'mazad':     return env.MAZAD_ROOM;
+    case 'jackaroo':  return env.JACKAROO_ROOM;
     default:         return env.MAFIA_ROOM;
   }
 }
@@ -1473,6 +1474,7 @@ function gameNS(env, key) {
     case 'redvsblue': return env.RVB_ROOM;
     case 'salalem':   return env.SALALEM_ROOM;
     case 'mazad':     return env.MAZAD_ROOM;
+    case 'jackaroo':  return env.JACKAROO_ROOM;
     default:         return null;
   }
 }
@@ -11733,7 +11735,7 @@ async function routeRequest(request, env, ctx) {
           BILLIARD_ROOM: !!env.BILLIARD_ROOM, HUNT_ROOM: !!env.HUNT_ROOM,
           BALOOT_ROOM: !!env.BALOOT_ROOM, SHIFRA_ROOM: !!env.SHIFRA_ROOM,
           SQUARES_ROOM: !!env.SQUARES_ROOM, TARI_ROOM: !!env.TARI_ROOM,
-          RVB_ROOM: !!env.RVB_ROOM, SALALEM_ROOM: !!env.SALALEM_ROOM, MAZAD_ROOM: !!env.MAZAD_ROOM,
+          RVB_ROOM: !!env.RVB_ROOM, SALALEM_ROOM: !!env.SALALEM_ROOM, MAZAD_ROOM: !!env.MAZAD_ROOM, JACKAROO_ROOM: !!env.JACKAROO_ROOM,
           PUBLIC_LOBBY: !!env.PUBLIC_LOBBY,
           CHAT_ROOM: !!env.CHAT_ROOM,
           DB: !!env.DB, ACCOUNT_SECRET: !!env.ACCOUNT_SECRET, ADMIN_TOKEN: !!env.ADMIN_TOKEN,
@@ -12099,9 +12101,10 @@ async function routeRequest(request, env, ctx) {
       }), origin);
     }
 
-    if (url.pathname === '/salalem/room/create' || url.pathname === '/mazad/room/create' || url.pathname === '/tari/room/create' || url.pathname === '/baloot/room/create' || url.pathname === '/bilyardo/room/create' || url.pathname === '/kirm/room/create' || url.pathname === '/btaqati/room/create' || url.pathname === '/room/create' || url.pathname === '/got/room/create' || url.pathname === '/mawwih/room/create' || url.pathname === '/daqash/room/create' || url.pathname === '/walima/room/create' || url.pathname === '/dakhil/room/create') {
+    if (url.pathname === '/salalem/room/create' || url.pathname === '/mazad/room/create' || url.pathname === '/jackaroo/room/create' || url.pathname === '/tari/room/create' || url.pathname === '/baloot/room/create' || url.pathname === '/bilyardo/room/create' || url.pathname === '/kirm/room/create' || url.pathname === '/btaqati/room/create' || url.pathname === '/room/create' || url.pathname === '/got/room/create' || url.pathname === '/mawwih/room/create' || url.pathname === '/daqash/room/create' || url.pathname === '/walima/room/create' || url.pathname === '/dakhil/room/create') {
       const gameNS = url.pathname.startsWith('/salalem/') ? env.SALALEM_ROOM
                     : url.pathname.startsWith('/mazad/') ? env.MAZAD_ROOM
+                    : url.pathname.startsWith('/jackaroo/') ? env.JACKAROO_ROOM
                     : url.pathname.startsWith('/tari/') ? env.TARI_ROOM
                     : url.pathname.startsWith('/baloot/') ? env.BALOOT_ROOM
                     : url.pathname.startsWith('/bilyardo/') ? env.BILLIARD_ROOM
@@ -12147,6 +12150,7 @@ async function routeRequest(request, env, ctx) {
           if (resp.ok && body && body.public === true && env.PUBLIC_LOBBY) {
             const g = url.pathname.startsWith('/salalem/') ? 'salalem'
                     : url.pathname.startsWith('/mazad/') ? 'mazad'
+                    : url.pathname.startsWith('/jackaroo/') ? 'jackaroo'
                     : url.pathname.startsWith('/tari/') ? 'tari'
                     : url.pathname.startsWith('/baloot/') ? 'baloot'
                     : url.pathname.startsWith('/bilyardo/') ? 'bilyardo'
@@ -12179,7 +12183,7 @@ async function routeRequest(request, env, ctx) {
     /* ── لوحة الغرفة المشتركة: قائمة اللاعبين والطرد ──
        نفس نطاقات الغرف، لكن بمسارَي /roster و/kick. الغرفة نفسها
        تتحقق من التوكن وأن الطالب هو المضيف — الراوتر ينقل فقط.     */
-    const rk = url.pathname.match(/^\/(salalem|mazad|baloot|bilyardo|kirm|btaqati|got|mawwih|daqash|walima|dakhil)?\/?room\/([A-Z0-9]{6})\/(roster|kick)$/i);
+    const rk = url.pathname.match(/^\/(salalem|mazad|jackaroo|baloot|bilyardo|kirm|btaqati|got|mawwih|daqash|walima|dakhil)?\/?room\/([A-Z0-9]{6})\/(roster|kick)$/i);
     if (rk) {
       const g = (rk[1] || '').toLowerCase();
       const ns = roomNS(env, g);
@@ -12208,10 +12212,10 @@ async function routeRequest(request, env, ctx) {
       }), origin);
     }
 
-    const match = url.pathname.match(/^\/(salalem|mazad|baloot|bilyardo|kirm|btaqati|got|mawwih|daqash|walima|dakhil|shifra|mutarada|squares|tari|redvsblue)?\/?room\/([A-Z0-9]{6})\/ws$/i);
+    const match = url.pathname.match(/^\/(salalem|mazad|jackaroo|baloot|bilyardo|kirm|btaqati|got|mawwih|daqash|walima|dakhil|shifra|mutarada|squares|tari|redvsblue)?\/?room\/([A-Z0-9]{6})\/ws$/i);
     if (match) {
       const g = (match[1]||'').toLowerCase();
-      const WS_BIND = { salalem: 'SALALEM_ROOM', mazad: 'MAZAD_ROOM', baloot: 'BALOOT_ROOM', bilyardo: 'BILLIARD_ROOM', kirm: 'KIRM_ROOM', btaqati: 'BTAQATI_ROOM', got: 'GOT_ROOM', mawwih: 'MAWWIH_ROOM', daqash: 'DAQASH_ROOM', walima: 'WALIMA_ROOM', dakhil: 'DAKHIL_ROOM', shifra: 'SHIFRA_ROOM', mutarada: 'HUNT_ROOM', squares: 'SQUARES_ROOM', tari: 'TARI_ROOM', redvsblue: 'RVB_ROOM' };
+      const WS_BIND = { salalem: 'SALALEM_ROOM', mazad: 'MAZAD_ROOM', jackaroo: 'JACKAROO_ROOM', baloot: 'BALOOT_ROOM', bilyardo: 'BILLIARD_ROOM', kirm: 'KIRM_ROOM', btaqati: 'BTAQATI_ROOM', got: 'GOT_ROOM', mawwih: 'MAWWIH_ROOM', daqash: 'DAQASH_ROOM', walima: 'WALIMA_ROOM', dakhil: 'DAKHIL_ROOM', shifra: 'SHIFRA_ROOM', mutarada: 'HUNT_ROOM', squares: 'SQUARES_ROOM', tari: 'TARI_ROOM', redvsblue: 'RVB_ROOM' };
       const gameNS = env[WS_BIND[g] || 'MAFIA_ROOM'];
       if (!gameNS) {
         return withCors(new Response(
@@ -12239,7 +12243,7 @@ async function routeRequest(request, env, ctx) {
     }
 
     return withCors(new Response(
-      'مافيا، لمن العرش، موّه، داقش، وليمة، لودو، الشفرة، المطاردة، سباق المربعات، طاريك، الحلبة، سلالم وثعابين، ومزاد العشرين أونلاين — ألعاب ياح · /health للفحص',
+      'مافيا، لمن العرش، موّه، داقش، وليمة، لودو، الشفرة، المطاردة، سباق المربعات، طاريك، الحلبة، سلالم وثعابين، ومزاد العشرين، وجاكارو أونلاين — ألعاب ياح · /health للفحص',
       { status: 200 }), origin);
 }
 
@@ -12253,7 +12257,7 @@ async function routeRequest(request, env, ctx) {
    تكفي بفارق أمان كبير للغرفة الحيّة وتُسقط المهجورة بسرعة. */
 const LOBBY_TTL_MS = 8 * 60 * 1000;    // مدخل بلا نبض يسقط بعدها
 const LOBBY_MAX = 120;                 // سقف المعروض
-const WORKER_VERSION = 'v271';   // v271 = داقش: عدد لاعبي الغرفة يكتبه المضيف (cfg.maxP من ٣ إلى ٢٠، افتراضي ٦)، واليد فوق ٧ لاعبين تُخلط من أكثر من شدّة. قبله:   // v270 = مزاد العشرين أونلاين (غرفة MazadRoom: ٢-٨ لاعبين، عروض سرّية متزامنة، قدرات، تصويت الشلة، بلا D1). قبله:   // v269 = مزاد العشرين في GAME_NAMES (تقييم + سجل لعبت) واسمها محجوز. v268 = حارس الفاتورة أمام المسارات المفتوحة: سقف عام في الذاكرة بلا عنوان لـ check/register/recover (تدوير شبكات IPv6 كان يكتب في D1 مع كل طلب) · /lb/session و/lb/submit بخانق ذاكرة لكل بادئة وسقف عام (كانا بلا أي حارس قبل D1) · /lb/top و/rate/all بنسخة في ذاكرة العقدة · /rate/notes بخانق قبل D1. قبله:   // v266 = فحص مختلف (workerd حقيقي + كروم حقيقي + سباقات الانتظار + حدود المنصّة): مصافحة الإغلاق تُردّ (كان كل خروج ينتظر ١٠–٦٠ث وينتهي 1006) · منبّه البلوت/سلالم لا يدور بعد ست ساعات خمول · قائمة الأصدقاء فوق ١٠٠ صف (حدّ D1) · gameOver يُبنى قبل التسجيل (مافيا/لمن العرش/موّه/الكيرم) والنتائج تُحسب قبل أول انتظار (المربعات/الحلبة/الشفرة/المطاردة) · حظرٌ لا يكتبه قبولٌ متزامن، وبلاغ واحد، و@يوزر مقبول · سقف الجسم على التدفّق وأجسام {toString} بلا 500 · اسمٌ مقصوص داخل إيموجي لا يكسر الدردشة · داقش: الاحتياط يلصق وطاولة النائمين تقف («back») · لمن العرش: إحياء الحيّ حماية وrevived في الفجر وisLeader · موّه: كشف آخر جولة يبقى حتى زرّ المضيف · الدخيل: مفتاح الكلمة المخصصة ومهلة انقطاع ١٥ث · طاريك: مهلة انقطاع وطردٌ يلصق · المربعات: ادّعاءات النتيجة · البلوت: «again» · الكيرم: الحاجز المعطَّل · /roster بلا مطرودين · توقيع الأركيد على الاسم كما كُتب · نتائج الأركيد في لوحة التحكم. قبله:   // v265 = استرجاع السبات للغرف السبع (مافيا، لمن العرش، موّه، وليمة، داقش، الدخيل، الكيرم) — ضاع برفع ١١ سبتمبر: acceptWebSocket وواجهة مقابس فوق getWebSockets، والنبضة يردّها الرَّنتايم، ومؤقّتات الأطوار على المنبّه (nextWake/onWake)، وحالة الغراب ومهلة رجوع وليمة وطابور همساتها محفوظة، والطاولة المهجورة تقف. قبله:   // v264 = الدفعة المنخفضة من فحص v261: مافيا — حدّ عدد المافيا وفعل المطرود الليلي والإعداد يُدمج · لمن العرش — إحياء ميليساندرا، انحياز بيليش بعد قتيلين، فوز كراستر يُسجَّل، الغراب يتبع المعرّف · موّه — طرد المختار وإعادة الكشف لمن يحدّث · البلوت — الغرفة الفاضية تقف والأرقام محروسة · سلالم — سقف مقاعد شاشة النهاية · الدخيل — تغيير الاسم · داقش — نهاية الطرد بلا فائز · الشفرة — تلميح من اللوحة مرفوض والمباراة تنجو من النشرة · المربعات/الحلبة — رسالة بعد النشرة · المطاردة — أسماء أحياء كأسماء خصائص الكائن · طاريك — بلاغ حساب محذوف · لوحة التحكم — الحدّ قبل المقارنة · أسماء الألعاب بلا نموذج أولي · سقف وكنس للأركيد · الإشعارات لخدمات الدفع وحدها · سقف الأصدقاء للطرفين · محارف C1 · جسم null. قبله:   // v263 = الدفعة المتوسطة من فحص v261: اكتمال المرحلة بمن تصرّف لا بعدد المدخلات (مافيا/لمن العرش/موّه) · إنسانٌ باسم بوت لا يأخذ مقعده · الدخيل: طردٌ في كل طور، والتقدّم بعد النشرة · داقش: القدر لا يضيع بطرد الموزّع والغائب لا يُوزَّع عليه · الكيرم: الغائب والمطرود لا يُنتظران ولا يفوزان · البلياردو: لا تجمّد بعد النشرة، و«ابدأ» وplace محروسان · المطرود بلا نتيجة ولا فوز بالطرد، ويخرج من دردشة الغرفة، وحدّ الدردشة للمقعد · خمّن من؟: عدّاد الخدعة لكل مشاهد · الرجوع لا يأخذ اسم غيرك (الشفرة/المطاردة/المربعات/الحلبة) · طاريك: طرد السلسلة، بنك «من ذاكرتك»، ومعرّفات مجهولة فعلًا · المربعات/الحلبة: نتيجة واحدة للجولة بحدّ أدنى · لودو: حصّة حركات لكل مقعد · الحظر لا يرفعه المحظور · السقف العام للتسجيل والاسترجاع بعد التحقق · حذف الحساب يمسح البلاغات، وبصمة بدل عنوان IP في الأركيد. قبله:   // v262 = الست العالية من فحص v261: لمن العرش — طرد المتّهم لا يجمّد الغرفة (وفرض الحسم ينقذ العالقة) · خمّن من؟ — طرد صاحب الدور وبداية الجولة على مقعدٍ غائب · الشفرة — مخرج للمضيف من مباراة قائدها غاب وشاشة نهاية بلا طريق مسدود · لودو — «مرّر» المكرّر لا يطيّر دور التالي · الدخيل — الكلمة المخصّصة لا توصل للدخيل وكاتبها لا يُختار دخيلًا · وليمة — الأصوات والهمسات تتبع المعرّف الجديد. قبله:   // v255 = سدّ سرقة مقعد بالاسم بلا jid: مقعدٌ يحمل jid (حال كل لاعبٍ طبيعيّ) كان يُستعاد بطلبٍ بلا jid — في اللعب (reclaimByName، يصيب طاريك) وفي الردهة (reclaimSeat، كل الألعاب). الحارس صار يرفض أي مقعدٍ ذي jid ما لم يطابق jid الطلب. قبله:   // v229 = «رد يا سامي» في GAME_NAMES (حتى يقبل /account/rate و/rate/notes تقييمها من بطاقة الرئيسية) — لا شيء غيره. قبله:   // v222 = وليمة: مهلة رجوع للمنقطع · كلمةٌ تحمل رقم جولتها · همسةٌ لا تضيع · استرداد المقعد بالاسم وسط اللعب · الدخول بين مباراتين · خروجٌ مقصود · سبب takeover يصل · ردٌّ فارغ من المزوّد = المحقّق الاحتياطي · مطابقة الأسماء القصيرة. قبله:   // v220 = v220 = فحص الاتصال الشامل: كنس الإقلاع (أشباح «متصل» بعد النشرة في ١١ غرفة) · وليمة تُكنس · رمز غلط لا يفتح غرفة وهمية في الشفرة/المربعات/الحلبة · رفض البلياردو/البلوت قبل قبول المقبس. قبله:   // v219 = طاريك: ٩٠ جملة كتابية جديدة · «توقّع الأغلبية» (إجابات جاهزة) أُزيل نهائيًا. قبله:   // v218 = مطاردة الحواري: صاحب الحساب يستردّ مقعده المنقطع من أي جهاز · لهجة الغرفة يختارها المضيف · الغرفة تنجو من إعادة التشغيل · المنقطع لا يعلّق الطور · رمزٌ غلط لا يفتح غرفة وهمية. قبله:   // v216 = طاريك: الكشف لا يُعاد بعد إعادة التشغيل (نقاط مرتين) · النبضة توقظ بطاقة التعريف. قبله:   // v215 = وليمة: قرائن تدريجيّة · الأغلبيّة تمسك الجاني · وضع العائلة. قبله:   // v213 = وليمة أونلاين ترسل X-Ya7-Internal لبروكسي الذكاء. قبله:   // v212 = وليمة: ٣٠ قضيّة · بريءٌ في صفِّ العدالة · قرينةٌ بالاسم · المتواطئ يعرف الجاني · إصلاح جولةٍ زائدة/طردٍ مجمِّد/تصويتٍ على النفس/محقّقٍ عالق. قبله:   // v206 = سلالم: مقعد المضيف محفوظ + رفض برسالة يصل · v207 = حذف كل ما يخص نسخة التطبيق (لها ووركر خاص)
+const WORKER_VERSION = 'v274';   // v274 = جاكارو أونلاين (غرفة JackarooRoom: ٢-٤ مقاعد، البوت يكمّل الفاضي والمنقطع والمطرود، الخادم حَكَم بنفس محرك اللعبة، ورق كل لاعب له وحده حسب قانون الكشف، تبادل الشريك بمهلة، تسجيل الفوز). قبله:   // v272 = جاكارو في GAME_NAMES (تقييم + سجل لعبت) واسمها محجوز — لعبة بلا غرف. قبله:   // v271 = داقش: عدد لاعبي الغرفة يكتبه المضيف (cfg.maxP من ٣ إلى ٢٠، افتراضي ٦)، واليد فوق ٧ لاعبين تُخلط من أكثر من شدّة. قبله:   // v270 = مزاد العشرين أونلاين (غرفة MazadRoom: ٢-٨ لاعبين، عروض سرّية متزامنة، قدرات، تصويت الشلة، بلا D1). قبله:   // v269 = مزاد العشرين في GAME_NAMES (تقييم + سجل لعبت) واسمها محجوز. v268 = حارس الفاتورة أمام المسارات المفتوحة: سقف عام في الذاكرة بلا عنوان لـ check/register/recover (تدوير شبكات IPv6 كان يكتب في D1 مع كل طلب) · /lb/session و/lb/submit بخانق ذاكرة لكل بادئة وسقف عام (كانا بلا أي حارس قبل D1) · /lb/top و/rate/all بنسخة في ذاكرة العقدة · /rate/notes بخانق قبل D1. قبله:   // v266 = فحص مختلف (workerd حقيقي + كروم حقيقي + سباقات الانتظار + حدود المنصّة): مصافحة الإغلاق تُردّ (كان كل خروج ينتظر ١٠–٦٠ث وينتهي 1006) · منبّه البلوت/سلالم لا يدور بعد ست ساعات خمول · قائمة الأصدقاء فوق ١٠٠ صف (حدّ D1) · gameOver يُبنى قبل التسجيل (مافيا/لمن العرش/موّه/الكيرم) والنتائج تُحسب قبل أول انتظار (المربعات/الحلبة/الشفرة/المطاردة) · حظرٌ لا يكتبه قبولٌ متزامن، وبلاغ واحد، و@يوزر مقبول · سقف الجسم على التدفّق وأجسام {toString} بلا 500 · اسمٌ مقصوص داخل إيموجي لا يكسر الدردشة · داقش: الاحتياط يلصق وطاولة النائمين تقف («back») · لمن العرش: إحياء الحيّ حماية وrevived في الفجر وisLeader · موّه: كشف آخر جولة يبقى حتى زرّ المضيف · الدخيل: مفتاح الكلمة المخصصة ومهلة انقطاع ١٥ث · طاريك: مهلة انقطاع وطردٌ يلصق · المربعات: ادّعاءات النتيجة · البلوت: «again» · الكيرم: الحاجز المعطَّل · /roster بلا مطرودين · توقيع الأركيد على الاسم كما كُتب · نتائج الأركيد في لوحة التحكم. قبله:   // v265 = استرجاع السبات للغرف السبع (مافيا، لمن العرش، موّه، وليمة، داقش، الدخيل، الكيرم) — ضاع برفع ١١ سبتمبر: acceptWebSocket وواجهة مقابس فوق getWebSockets، والنبضة يردّها الرَّنتايم، ومؤقّتات الأطوار على المنبّه (nextWake/onWake)، وحالة الغراب ومهلة رجوع وليمة وطابور همساتها محفوظة، والطاولة المهجورة تقف. قبله:   // v264 = الدفعة المنخفضة من فحص v261: مافيا — حدّ عدد المافيا وفعل المطرود الليلي والإعداد يُدمج · لمن العرش — إحياء ميليساندرا، انحياز بيليش بعد قتيلين، فوز كراستر يُسجَّل، الغراب يتبع المعرّف · موّه — طرد المختار وإعادة الكشف لمن يحدّث · البلوت — الغرفة الفاضية تقف والأرقام محروسة · سلالم — سقف مقاعد شاشة النهاية · الدخيل — تغيير الاسم · داقش — نهاية الطرد بلا فائز · الشفرة — تلميح من اللوحة مرفوض والمباراة تنجو من النشرة · المربعات/الحلبة — رسالة بعد النشرة · المطاردة — أسماء أحياء كأسماء خصائص الكائن · طاريك — بلاغ حساب محذوف · لوحة التحكم — الحدّ قبل المقارنة · أسماء الألعاب بلا نموذج أولي · سقف وكنس للأركيد · الإشعارات لخدمات الدفع وحدها · سقف الأصدقاء للطرفين · محارف C1 · جسم null. قبله:   // v263 = الدفعة المتوسطة من فحص v261: اكتمال المرحلة بمن تصرّف لا بعدد المدخلات (مافيا/لمن العرش/موّه) · إنسانٌ باسم بوت لا يأخذ مقعده · الدخيل: طردٌ في كل طور، والتقدّم بعد النشرة · داقش: القدر لا يضيع بطرد الموزّع والغائب لا يُوزَّع عليه · الكيرم: الغائب والمطرود لا يُنتظران ولا يفوزان · البلياردو: لا تجمّد بعد النشرة، و«ابدأ» وplace محروسان · المطرود بلا نتيجة ولا فوز بالطرد، ويخرج من دردشة الغرفة، وحدّ الدردشة للمقعد · خمّن من؟: عدّاد الخدعة لكل مشاهد · الرجوع لا يأخذ اسم غيرك (الشفرة/المطاردة/المربعات/الحلبة) · طاريك: طرد السلسلة، بنك «من ذاكرتك»، ومعرّفات مجهولة فعلًا · المربعات/الحلبة: نتيجة واحدة للجولة بحدّ أدنى · لودو: حصّة حركات لكل مقعد · الحظر لا يرفعه المحظور · السقف العام للتسجيل والاسترجاع بعد التحقق · حذف الحساب يمسح البلاغات، وبصمة بدل عنوان IP في الأركيد. قبله:   // v262 = الست العالية من فحص v261: لمن العرش — طرد المتّهم لا يجمّد الغرفة (وفرض الحسم ينقذ العالقة) · خمّن من؟ — طرد صاحب الدور وبداية الجولة على مقعدٍ غائب · الشفرة — مخرج للمضيف من مباراة قائدها غاب وشاشة نهاية بلا طريق مسدود · لودو — «مرّر» المكرّر لا يطيّر دور التالي · الدخيل — الكلمة المخصّصة لا توصل للدخيل وكاتبها لا يُختار دخيلًا · وليمة — الأصوات والهمسات تتبع المعرّف الجديد. قبله:   // v255 = سدّ سرقة مقعد بالاسم بلا jid: مقعدٌ يحمل jid (حال كل لاعبٍ طبيعيّ) كان يُستعاد بطلبٍ بلا jid — في اللعب (reclaimByName، يصيب طاريك) وفي الردهة (reclaimSeat، كل الألعاب). الحارس صار يرفض أي مقعدٍ ذي jid ما لم يطابق jid الطلب. قبله:   // v229 = «رد يا سامي» في GAME_NAMES (حتى يقبل /account/rate و/rate/notes تقييمها من بطاقة الرئيسية) — لا شيء غيره. قبله:   // v222 = وليمة: مهلة رجوع للمنقطع · كلمةٌ تحمل رقم جولتها · همسةٌ لا تضيع · استرداد المقعد بالاسم وسط اللعب · الدخول بين مباراتين · خروجٌ مقصود · سبب takeover يصل · ردٌّ فارغ من المزوّد = المحقّق الاحتياطي · مطابقة الأسماء القصيرة. قبله:   // v220 = v220 = فحص الاتصال الشامل: كنس الإقلاع (أشباح «متصل» بعد النشرة في ١١ غرفة) · وليمة تُكنس · رمز غلط لا يفتح غرفة وهمية في الشفرة/المربعات/الحلبة · رفض البلياردو/البلوت قبل قبول المقبس. قبله:   // v219 = طاريك: ٩٠ جملة كتابية جديدة · «توقّع الأغلبية» (إجابات جاهزة) أُزيل نهائيًا. قبله:   // v218 = مطاردة الحواري: صاحب الحساب يستردّ مقعده المنقطع من أي جهاز · لهجة الغرفة يختارها المضيف · الغرفة تنجو من إعادة التشغيل · المنقطع لا يعلّق الطور · رمزٌ غلط لا يفتح غرفة وهمية. قبله:   // v216 = طاريك: الكشف لا يُعاد بعد إعادة التشغيل (نقاط مرتين) · النبضة توقظ بطاقة التعريف. قبله:   // v215 = وليمة: قرائن تدريجيّة · الأغلبيّة تمسك الجاني · وضع العائلة. قبله:   // v213 = وليمة أونلاين ترسل X-Ya7-Internal لبروكسي الذكاء. قبله:   // v212 = وليمة: ٣٠ قضيّة · بريءٌ في صفِّ العدالة · قرينةٌ بالاسم · المتواطئ يعرف الجاني · إصلاح جولةٍ زائدة/طردٍ مجمِّد/تصويتٍ على النفس/محقّقٍ عالق. قبله:   // v206 = سلالم: مقعد المضيف محفوظ + رفض برسالة يصل · v207 = حذف كل ما يخص نسخة التطبيق (لها ووركر خاص)
 
 /* v264: بلا نموذج أولي (__proto__: null) — كانت كائنًا عاديًا، فـconstructor
    وtoString و__proto__ «ألعابٌ» تمرّ من كل فحص LOBBY_GAMES[x] / GAME_NAMES[x]. */
@@ -12276,6 +12280,7 @@ const LOBBY_GAMES = {
   redvsblue: { name: 'الحلبة', path: '/redvsblue/' },
   salalem: { name: 'سلالم وثعابين', path: '/salalem/' },
   mazad:   { name: 'مزاد العشرين', path: '/mazad/' },
+  jackaroo: { name: 'جاكارو', path: '/jackaroo/' },
 };
 
 /* أسماء كل الألعاب للعرض، لا الأونلاين وحدها: سجل اللاعب يشمل ما لعبه
@@ -12320,6 +12325,7 @@ const GAME_NAMES = {
   salalem: 'سلالم وثعابين',
   sami: 'رد يا سامي',
   mazad: 'مزاد العشرين',   // v269 تقييم + سجل «لعبت» · v270 أونلاين (غرفة MazadRoom)
+  jackaroo: 'جاكارو',       // v272 تقييم + سجل «لعبت» · v274 أونلاين (غرفة JackarooRoom)
 };
 
 /* ═══════════════════════ البلياردو (BilliardRoom) ═══════════════════════
@@ -13579,7 +13585,7 @@ const RESERVED_USERNAMES = [
   'mafia', 'khawana', 'dakhil', 'walima', 'ludo', 'daqash', 'mawwih',
   'fatin', 'fateel', 'kalimat', 'sukoon', 'snake', 'ramad', 'murawagha',
   'liar', 'juraa', 'island', 'throne', 'westeros', 'darbah', 'guest13',
-  'ghazw', 'redvsblue', 'salalem', 'mazad',
+  'ghazw', 'redvsblue', 'salalem', 'mazad', 'jackaroo',
 ];
 
 /* ── محجوزة للمالك: تُمنح يدويًا عبر D1 ──
@@ -15863,7 +15869,7 @@ async function adminPanelInner(request, env, url, body) {
         KIRM_ROOM: !!env.KIRM_ROOM, BILLIARD_ROOM: !!env.BILLIARD_ROOM,
         HUNT_ROOM: !!env.HUNT_ROOM, SQUARES_ROOM: !!env.SQUARES_ROOM,
         TARI_ROOM: !!env.TARI_ROOM, RVB_ROOM: !!env.RVB_ROOM,
-        SALALEM_ROOM: !!env.SALALEM_ROOM, MAZAD_ROOM: !!env.MAZAD_ROOM,
+        SALALEM_ROOM: !!env.SALALEM_ROOM, MAZAD_ROOM: !!env.MAZAD_ROOM, JACKAROO_ROOM: !!env.JACKAROO_ROOM,
         CHAT_ROOM: !!env.CHAT_ROOM, DB: !!env.DB,
         ACCOUNT_SECRET: !!env.ACCOUNT_SECRET, ADMIN_TOKEN: !!env.ADMIN_TOKEN,
         ACCOUNT_CODE_KEY: !!env.ACCOUNT_CODE_KEY,
@@ -19527,6 +19533,1428 @@ export class MazadRoom {
 applyRoomCommon(MazadRoom, 'mazad');
 
 /* ==== MAZAD-END ==== */
+
+/* ==== JACKAROO-BEGIN — جاكارو أونلاين ====
+   المحرك (JKE) مستخرج آليًا من _docs/jackaroo-src/parts/engine.js بين ENGINE-BEGIN/END، والغرفة من
+   parts/server_room.js — لا تعدّلهما هنا: عدّل المصدر وشغّل tools/embed-worker.py. */
+const JKE = (function () {
+  const module = { exports: {} };
+/* محرك جاكارو — قواعد صافية بلا واجهة (نفس الكتلة تُعاد استعمالها في الخادم عند الأونلاين)
+   كل قوانين اللعبة محمولة في S.rules: الافتراضي = الجاكارو الكلاسيكي، والمستخدم يقدر يغيّر أي شي */
+var JK=(function(){
+'use strict';
+var N=76;                    // خانات المسار
+var BASE=[0,57,38,19];       // قاعدة كل مقعد: 0 تحت، 1 يمين، 2 فوق، 3 يسار (ترتيب الدور)
+var DEALS=[4,4,5];
+var KEEP=[0,10,2,2.5,6,6,3,7,4,4,6,8,5,9];
+var STALL=600;               // حركات بدون ما أحد يدخل بر الأمان → تنتهي بالنقاط (حماية من قوانين تعلّق اللعبة للأبد)
+
+function rank(c){return (c>>2)+1;}
+function suit(c){return c&3;}
+function team(s){return s&1;}
+function partner(s){return (s+2)&3;}
+function rel(s,p){return (p-BASE[s]+N)%N;}
+function entry(s){return (BASE[s]+N-2)%N;}
+
+/* ---------- القوانين ---------- */
+function card(o){return {exit:!!o.exit,steps:(o.steps||[]).slice(),split:!!o.split,sweep:!!o.sweep,swap:!!o.swap,burn:o.burn||'none',others:!!o.others};}
+function defCards(){
+  var c={},r;
+  for(r=1;r<=13;r++)c[r]=card({steps:[r]});
+  c[1]=card({exit:true,steps:[1,11]});
+  c[4]=card({steps:[-4]});
+  c[5]=card({steps:[5],others:true});
+  c[7]=card({steps:[7],split:true});
+  c[10]=card({steps:[10],burn:'any'});
+  c[11]=card({swap:true});
+  c[13]=card({exit:true,steps:[13],sweep:true});
+  return c;
+}
+function defRules(){
+  return {mode:'teams',marbles:4,startOut:false,deals:DEALS.slice(),reveal:'none',mustPlay:true,
+    baseGuard:'block',friendly:true,extraKill:false,extraSafe:false,safeJump:false,forceSafe:false,
+    xch:1,xchPer:'game',cards:defCards()};
+}
+function pick(v,list,d){return list.indexOf(v)>=0?v:d;}
+function bool(v,d){return v===true||v===false?v:d;}
+function isInt(v){return typeof v==='number'&&v===Math.floor(v)&&isFinite(v);}
+function sanCard(c,d){
+  if(!c||typeof c!=='object')return card(d);
+  var st=d.steps,i,n;
+  if(Array.isArray(c.steps)){
+    st=[];
+    for(i=0;i<c.steps.length&&st.length<3;i++){n=c.steps[i];if(isInt(n)&&n!==0&&n>=-18&&n<=18&&st.indexOf(n)<0)st.push(n);}
+  }
+  return {exit:bool(c.exit,d.exit),steps:st.slice(),split:bool(c.split,d.split),sweep:bool(c.sweep,d.sweep),
+    swap:bool(c.swap,d.swap),burn:pick(c.burn,['none','next','any'],d.burn),others:bool(c.others,d.others)};
+}
+/* يقبل أي مدخل (ناقص أو خربان أو معدّل يدويًا) ويرجّع قوانين صالحة 100% */
+function sanitizeRules(r){
+  var D=defRules(),o={},k,x,dl;
+  if(!r||typeof r!=='object')return D;
+  o.mode=pick(r.mode,['teams','solo'],D.mode);
+  o.marbles=(isInt(r.marbles)&&r.marbles>=1&&r.marbles<=4)?r.marbles:D.marbles;
+  o.startOut=bool(r.startOut,D.startOut);
+  dl=D.deals;
+  if(Array.isArray(r.deals)&&r.deals.length>=1&&r.deals.length<=5){
+    dl=[];
+    for(x=0;x<r.deals.length;x++){if(isInt(r.deals[x])&&r.deals[x]>=1&&r.deals[x]<=6)dl.push(r.deals[x]);else{dl=D.deals;break;}}
+  }
+  o.deals=dl.slice();
+  o.reveal=pick(r.reveal,['none','partner','all'],D.reveal);
+  o.mustPlay=bool(r.mustPlay,D.mustPlay);
+  o.baseGuard=pick(r.baseGuard,['block','safe','none'],D.baseGuard);
+  o.friendly=bool(r.friendly,D.friendly);
+  o.extraKill=bool(r.extraKill,D.extraKill);
+  o.extraSafe=bool(r.extraSafe,D.extraSafe);
+  o.safeJump=bool(r.safeJump,D.safeJump);
+  o.forceSafe=bool(r.forceSafe,D.forceSafe);
+  o.xch=pick(r.xch,[0,1,2,3,5],D.xch);
+  o.xchPer=pick(r.xchPer,['game','deal'],D.xchPer);
+  o.cards={};
+  for(k=1;k<=13;k++)o.cards[k]=sanCard(r.cards&&typeof r.cards==='object'?r.cards[k]:null,D.cards[k]);
+  return o;
+}
+function sameRules(a,b){return JSON.stringify(sanitizeRules(a))===JSON.stringify(sanitizeRules(b));}
+function sameCard(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+
+function solo(S){return S.rules.mode==='solo';}
+function T(S,s){return solo(S)?s:(s&1);}             // الجهة: فريق أو لاعب
+function mate(S,a,b){return T(S,a)===T(S,b);}
+function partnerOf(S,s){return solo(S)?-1:(s+2)&3;}
+function sideSeats(S,t){return solo(S)?[t]:[t,t+2];}
+
+function shuffle(a,rng){
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function newDeck(rng){var d=[];for(var i=0;i<52;i++)d.push(i);return shuffle(d,rng);}
+
+function nAct(S){var n=0;for(var s=0;s<4;s++)if(S.act[s])n++;return n;}
+function nextAct(S,s){do{s=(s+1)&3;}while(!S.act[s]);return s;}
+/* مين يلعب: مصفوفة ٤ قيم صح/غلط، وأقل شي لاعبين اثنين */
+function normAct(a){
+  if(!Array.isArray(a)||a.length!==4)return [true,true,true,true];
+  var o=a.map(function(x){return x!==false;}),n=0;
+  for(var s=0;s<4;s++)if(o[s])n++;
+  return n>=2?o:[true,true,true,true];
+}
+function deal(S,rng,first){
+  var D=S.rules.deals,n,k,s,p;
+  if(!first)S.starter=nextAct(S,S.starter);
+  if(S.dealNo>=D.length)S.dealNo=0;
+  if(S.dealNo===0||S.deck.length<D[S.dealNo]*nAct(S)){S.deck=newDeck(rng);S.fire=[];S.dealNo=0;}
+  n=D[S.dealNo];
+  for(k=0;k<n;k++)for(s=0;s<4;s++){p=(S.starter+s)&3;if(S.act[p])S.hands[p].push(S.deck.pop());}
+  S.dealNo=(S.dealNo+1)%D.length;
+  if(S.rules.xchPer==='deal'&&!solo(S))S.xch=[S.rules.xch,S.rules.xch,S.rules.xch,S.rules.xch];
+  S.turn=S.starter;
+  return n;
+}
+function newGame(rng,rules,act){
+  var A=normAct(act),R=sanitizeRules(rules),s,i,a,list=[];
+  for(s=0;s<4;s++)if(A[s])list.push(s);
+  if(list.length<4)R.mode='solo';                 // أقل من ٤ = كل واحد لحاله (الفرق تحتاج ٤)
+  var M=R.marbles,x=solo({rules:R})?0:R.xch;
+  var S={v:2,rules:R,act:A,pos:[],hands:[[],[],[],[]],deck:[],fire:[],dealNo:0,starter:list[Math.floor(rng()*list.length)],
+    turn:0,burned:[false,false,false,false],winner:-1,moves:0,kills:[0,0,0,0],xch:[x,x,x,x],xTurn:-1,stall:0};
+  for(s=0;s<4;s++){a=[];for(i=0;i<4;i++)a.push(i<M&&A[s]?-1:-2);if(R.startOut&&A[s])a[0]=BASE[s];S.pos.push(a);}
+  deal(S,rng,true);
+  return S;
+}
+/* حفظ قديم (قبل القوانين الحرة) → كلاسيكي */
+function migrate(S){
+  if(S&&typeof S==='object'&&!S.rules&&S.v===1){S.rules=defRules();S.xch=[1,1,1,1];S.xTurn=-1;S.v=2;}
+  if(S&&typeof S==='object'&&S.rules&&!('stall' in S))S.stall=0;
+  if(S&&typeof S==='object'&&S.rules&&!('act' in S))S.act=[true,true,true,true];
+  return S;
+}
+
+function board(S){
+  var b=new Array(N),s,i,p;
+  for(s=0;s<4;s++)for(i=0;i<4;i++){p=S.pos[s][i];if(p>=0&&p<N)b[p]=s*4+i;}
+  return b;
+}
+/* حجر واقف على قاعدته وحماية القاعدة شغّالة */
+function guarded(S,b,p){var id=b[p];return id!==undefined&&BASE[id>>2]===p&&S.rules.baseGuard!=='none';}
+function blockedPass(S,b,p){return S.rules.baseGuard==='block'&&guarded(S,b,p);}
+function blockedLand(S,b,p,act){
+  var id=b[p];
+  if(id===undefined)return false;
+  if(guarded(S,b,p))return true;
+  return !S.rules.friendly&&mate(S,id>>2,act);
+}
+function safeOcc(S,s,k){var a=S.pos[s];return a[0]===100+k||a[1]===100+k||a[2]===100+k||a[3]===100+k;}
+function done(S,s){var a=S.pos[s],i;for(i=0;i<4;i++)if(!(a[i]>=100||a[i]===-2))return false;return true;}
+function ctl(S,s){return (!solo(S)&&done(S,s))?partner(s):s;}
+function sideDone(S,t){var a=sideSeats(S,t);for(var i=0;i<a.length;i++)if(!done(S,a[i]))return false;return true;}
+function lite(S){return {rules:S.rules,act:S.act,pos:[S.pos[0].slice(),S.pos[1].slice(),S.pos[2].slice(),S.pos[3].slice()],hands:S.hands,burned:S.burned,turn:S.turn,kills:null};}
+
+/* الوجهات الممكنة لحجر يمشي n خطوة (سالب = رجوع). act = اللاعب اللي لعب الورقة */
+function dests(S,b,s,i,n,allowSafe,act){
+  var R=S.rules,p=S.pos[s][i],out=[],k,h,d,ok,tr,trackOK,safeTo=-1;
+  if(p<0)return out;
+  if(p>=100){
+    if(n<0||!allowSafe)return out;
+    h=p-100;if(h+n>3)return out;
+    if(!R.safeJump){for(k=h+1;k<h+n;k++)if(safeOcc(S,s,k))return out;}
+    if(safeOcc(S,s,h+n))return out;
+    out.push(100+h+n);return out;
+  }
+  if(n<0){
+    for(k=1;k<-n;k++)if(blockedPass(S,b,(p-k+N)%N))return out;
+    tr=(p+n+N)%N;
+    if(!blockedLand(S,b,tr,act))out.push(tr);
+    return out;
+  }
+  trackOK=true;
+  for(k=1;k<n;k++)if(blockedPass(S,b,(p+k)%N)){trackOK=false;break;}
+  tr=(p+n)%N;
+  if(trackOK&&blockedLand(S,b,tr,act))trackOK=false;
+  if(allowSafe){
+    d=N-2-rel(s,p);           // خطوات الوصول لخانة الدخول
+    if(d>=0&&d<n){
+      h=n-d-1;
+      if(h<=3){
+        ok=true;
+        for(k=1;k<=d;k++)if(blockedPass(S,b,(p+k)%N)){ok=false;break;}
+        if(ok){
+          if(R.safeJump){if(safeOcc(S,s,h))ok=false;}
+          else for(k=0;k<=h;k++)if(safeOcc(S,s,k)){ok=false;break;}
+        }
+        if(ok)safeTo=100+h;
+      }
+    }
+  }
+  if(trackOK&&!(R.forceSafe&&safeTo>=0))out.push(tr);
+  if(safeTo>=0)out.push(safeTo);
+  return out;
+}
+function pathOf(s,from,n,to){
+  var path=[],k,d;
+  if(from>=100){for(k=from-100+1;k<=to-100;k++)path.push(100+k);}
+  else if(n<0){for(k=1;k<=-n;k++)path.push((from-k+N)%N);}
+  else if(to>=100){d=N-2-rel(s,from);for(k=1;k<=d;k++)path.push((from+k)%N);for(k=0;k<=to-100;k++)path.push(100+k);}
+  else{for(k=1;k<=n;k++)path.push((from+k)%N);}
+  return path;
+}
+function kill(S,id,ev,by){
+  var vs=id>>2,vi=id&3;
+  ev.push({e:'kill',s:vs,i:vi,from:S.pos[vs][vi],by:by});
+  S.pos[vs][vi]=-1;
+  if(S.kills&&!mate(S,vs,by))S.kills[by]++;
+}
+function doStep(S,q,sweep,ev,by){
+  var from=S.pos[q.s][q.i],path=pathOf(q.s,from,q.n,q.to),b=board(S),vic=[],k,c,id,self=q.s*4+q.i;
+  if(sweep){
+    for(k=0;k<path.length;k++){
+      c=path[k];if(c>=N)continue;
+      id=b[c];if(id===undefined||id===self)continue;
+      if(guarded(S,b,c))continue;                                  // المحمي على قاعدته ما ينكنس
+      if(!S.rules.friendly&&mate(S,id>>2,by))continue;             // حليفك ما ينكنس إذا الأكل الصديق مقفل
+      vic.push(id);
+    }
+  }
+  else{c=path[path.length-1];if(c<N&&b[c]!==undefined&&b[c]!==self)vic.push(b[c]);}
+  S.pos[q.s][q.i]=q.to;
+  ev.push({e:'move',s:q.s,i:q.i,from:from,to:q.to,path:path});
+  for(k=0;k<vic.length;k++)kill(S,vic[k],ev,by);
+}
+function applyBoard(S,m,ev,by){
+  var q,b,id,pa,pw,k,sw;
+  if(m.k==='exit'){
+    q=m.p[0];b=board(S);id=b[q.to];
+    S.pos[q.s][q.i]=q.to;
+    ev.push({e:'move',s:q.s,i:q.i,from:-1,to:q.to,path:[q.to]});
+    if(id!==undefined)kill(S,id,ev,by);
+  }else if(m.k==='swap'){
+    q=m.p[0];pa=S.pos[q.s][q.i];pw=S.pos[m.w.s][m.w.i];
+    S.pos[q.s][q.i]=pw;S.pos[m.w.s][m.w.i]=pa;
+    ev.push({e:'swap',a:{s:q.s,i:q.i,to:pw},b:{s:m.w.s,i:m.w.i,to:pa}});
+  }else if(m.k==='go'){
+    sw=S.rules.cards[rank(m.c)].sweep&&m.p.length===1;
+    for(k=0;k<m.p.length;k++)doStep(S,m.p[k],sw,ev,by);
+  }
+}
+function canExit(S,b,me,act){
+  var id=b[BASE[me]];
+  if(id===undefined)return true;
+  if((id>>2)===me)return false;                                    // حجرك واقف على قاعدتك
+  return !(!S.rules.friendly&&mate(S,id>>2,act));
+}
+function splitN(cd){var n=0,x;if(!cd.split)return 0;for(x=0;x<cd.steps.length;x++)if(cd.steps[x]>n)n=cd.steps[x];return n>=2?n:0;}
+
+function genCard(S,seat,c,out){
+  var R=S.rules,cd=R.cards[rank(c)],me=ctl(S,seat),b=board(S),i,j,s,p,q,k,x,y,n,sn;
+  function go(s2,i2,n2,safe){
+    var ds=dests(S,b,s2,i2,n2,safe,seat);
+    for(var z=0;z<ds.length;z++)out.push({c:c,k:'go',p:[{s:s2,i:i2,n:n2,to:ds[z]}]});
+  }
+  if(cd.exit&&canExit(S,b,me,seat)){
+    for(i=0;i<4;i++)if(S.pos[me][i]===-1){out.push({c:c,k:'exit',p:[{s:me,i:i,n:0,to:BASE[me]}]});break;}
+  }
+  for(x=0;x<cd.steps.length;x++)for(i=0;i<4;i++)go(me,i,cd.steps[x],true);
+  if(cd.others){
+    for(x=0;x<cd.steps.length;x++)for(s=0;s<4;s++){
+      if(s===me)continue;
+      for(j=0;j<4;j++){q=S.pos[s][j];if(q<0||q>=100||(q===BASE[s]&&R.baseGuard!=='none'))continue;go(s,j,cd.steps[x],false);}
+    }
+  }
+  if(cd.swap){
+    for(i=0;i<4;i++){
+      p=S.pos[me][i];if(p<0||p>=100||(p===BASE[me]&&R.baseGuard!=='none'))continue;
+      for(s=0;s<4;s++){
+        if(s===me)continue;
+        for(j=0;j<4;j++){
+          q=S.pos[s][j];if(q<0||q>=100||(q===BASE[s]&&R.baseGuard!=='none'))continue;
+          out.push({c:c,k:'swap',p:[{s:me,i:i,n:0,to:q}],w:{s:s,i:j}});
+        }
+      }
+    }
+  }
+  sn=splitN(cd);
+  if(sn){
+    for(i=0;i<4;i++){
+      for(k=1;k<sn;k++){
+        var d1=dests(S,b,me,i,k,true,seat);
+        for(x=0;x<d1.length;x++){
+          var first={s:me,i:i,n:k,to:d1[x]},S2=lite(S);
+          doStep(S2,first,false,[],seat);
+          var me2=ctl(S2,seat),b2=board(S2);
+          for(j=0;j<4;j++){
+            if(me2===me&&j===i)continue;
+            var d2=dests(S2,b2,me2,j,sn-k,true,seat);
+            for(y=0;y<d2.length;y++)out.push({c:c,k:'go',p:[first,{s:me2,i:j,n:sn-k,to:d2[y]}]});
+          }
+        }
+      }
+    }
+  }
+  if(cd.burn!=='none'){
+    for(s=0;s<4;s++){
+      if(s===seat||mate(S,s,seat)||S.burned[s]||!S.hands[s].length)continue;
+      if(cd.burn==='next'&&s!==nextAct(S,seat))continue;
+      out.push({c:c,k:'burn',p:[],v:s});
+    }
+  }
+}
+
+function legalMoves(S){
+  var out=[],seat=S.turn,hand=S.hands[seat],x;
+  if(S.winner>=0)return out;
+  if(S.burned[seat]){for(x=0;x<hand.length;x++)out.push({c:hand[x],k:'drop',p:[]});return out;}
+  for(x=0;x<hand.length;x++)genCard(S,seat,hand[x],out);
+  if(!out.length||!S.rules.mustPlay)for(x=0;x<hand.length;x++)out.push({c:hand[x],k:'drop',p:[]});
+  return out;
+}
+function moveKey(m){
+  var a=[m.c,m.k],k;
+  for(k=0;k<(m.p?m.p.length:0);k++)a.push(m.p[k].s+','+m.p[k].i+','+m.p[k].n+','+m.p[k].to);
+  if(m.w)a.push('w'+m.w.s+','+m.w.i);
+  if(m.v!==undefined)a.push('v'+m.v);
+  return a.join('|');
+}
+/* لو علّقت: الأكثر أحجار في بر الأمان، وبعدها الأبعد مشيًا، وبعدها الجهة الأصغر رقمًا */
+function stallWinner(S){
+  var n=solo(S)?4:2,best=0,bs=null,t,a,k,i,p,sc;
+  for(t=0;t<n;t++){
+    if(solo(S)&&!S.act[t])continue;
+    a=sideSeats(S,t);sc=[0,0];
+    for(k=0;k<a.length;k++)for(i=0;i<4;i++){p=S.pos[a[k]][i];if(p>=100)sc[0]++;else if(p>=0)sc[1]+=rel(a[k],p)+1;}
+    if(!bs||sc[0]>bs[0]||(sc[0]===bs[0]&&sc[1]>bs[1])){bs=sc;best=t;}
+  }
+  return best;
+}
+function checkWin(S,seat){
+  if(solo(S)){
+    if(S.act[seat]&&done(S,seat))return seat;
+    for(var s=0;s<4;s++)if(S.act[s]&&done(S,s))return s;
+    return -1;
+  }
+  if(sideDone(S,0))return 0;
+  if(sideDone(S,1))return 1;
+  return -1;
+}
+
+/* تطبيق الحركة: يتحقق أنها قانونية أولًا (الخادم لا يثق بالعميل) ثم يرجّع قائمة أحداث للعرض */
+function applyMove(S,mv,rng){
+  var ms=legalMoves(S),key=moveKey(mv),m=null,x,k;
+  for(x=0;x<ms.length;x++)if(moveKey(ms[x])===key){m=ms[x];break;}
+  if(!m)throw new Error('illegal move');
+  var seat=S.turn,ev=[],h=S.hands[seat],R=S.rules,again=false,nx=-1;
+  h.splice(h.indexOf(m.c),1);S.fire.push(m.c);S.moves++;
+  ev.push({e:'card',seat:seat,c:m.c,k:m.k});
+  if(m.k==='drop'){S.burned[seat]=false;}
+  else if(m.k==='burn'){S.burned[m.v]=true;ev.push({e:'burn',by:seat,victim:m.v});}
+  else applyBoard(S,m,ev,seat);
+  var entered=false;
+  for(x=0;x<ev.length;x++)if(ev[x].e==='move'&&ev[x].from<100&&ev[x].to>=100)entered=true;
+  S.stall=entered?0:S.stall+1;
+  S.winner=checkWin(S,seat);
+  if(S.winner>=0){ev.push({e:'win',team:S.winner});return ev;}
+  if(S.stall>=STALL){S.winner=stallWinner(S);ev.push({e:'win',team:S.winner,stall:true});return ev;}
+  for(x=0;x<ev.length;x++){
+    if(R.extraKill&&ev[x].e==='kill'&&!mate(S,ev[x].s,seat))again=true;
+    if(R.extraSafe&&ev[x].e==='move'&&ev[x].from<100&&ev[x].to>=100)again=true;
+  }
+  if(again&&h.length){ev.push({e:'again',seat:seat});return ev;}
+  for(k=1;k<=3;k++)if(S.hands[(seat+k)&3].length){nx=(seat+k)&3;break;}
+  if(nx<0&&h.length)nx=seat;
+  if(nx>=0)S.turn=nx;
+  else{var n=deal(S,rng,false);ev.push({e:'deal',n:n,starter:S.starter});}
+  return ev;
+}
+
+/* ---------- التبادل مع الشريك (دورك ما يروح: تبادل ورقة بورقة ثم تكمل لعبك) ---------- */
+function canExchange(S,seat){
+  if(S.winner>=0||solo(S)||S.rules.xch<=0)return false;
+  if(S.turn!==seat||S.burned[seat]||!(S.xch[seat]>0)||S.xTurn===S.moves)return false;
+  return S.hands[seat].length>0&&S.hands[(seat+2)&3].length>0;
+}
+function applyExchange(S,seat,give,get){
+  if(!canExchange(S,seat))throw new Error('illegal exchange');
+  var p=(seat+2)&3,a=S.hands[seat],b=S.hands[p],ia=a.indexOf(give),ib=b.indexOf(get);
+  if(ia<0||ib<0)throw new Error('illegal exchange');
+  a[ia]=get;b[ib]=give;S.xch[seat]--;S.xTurn=S.moves;
+  return [{e:'xch',a:seat,b:p,ca:give,cb:get}];
+}
+
+/* ---------- البوت ---------- */
+var kpCache={k:'',v:null};
+function keepOf(cd){
+  var v=0,x,n;
+  if(cd.exit)v+=5;if(cd.swap)v+=4;
+  if(cd.burn==='any')v+=3;else if(cd.burn==='next')v+=2;
+  if(cd.split)v+=2;if(cd.sweep)v+=2;if(cd.others)v+=1;
+  for(x=0;x<cd.steps.length;x++){n=cd.steps[x];v+=n<0?3+0.2*(-n):0.25*n;}
+  return v;
+}
+function keepTable(R){
+  var k=JSON.stringify(R.cards);
+  if(kpCache.k===k)return kpCache.v;
+  var D=defCards(),t=[0],r;
+  for(r=1;r<=13;r++)t.push(sameCard(R.cards[r],D[r])?KEEP[r]:keepOf(R.cards[r]));
+  kpCache={k:k,v:t};
+  return t;
+}
+function val(s,p){
+  if(p<0)return 0;
+  if(p>=100)return 120+5*(p-100);
+  var r=rel(s,p);
+  if(r===0)return 20;
+  if(r===N-1)return 26;
+  return 12+r;
+}
+function risk(S,s,i){
+  var p=S.pos[s][i];
+  if(p<0||p>=100||(p===BASE[s]&&S.rules.baseGuard!=='none'))return 0;
+  var t=0,o,j,q,d,res;
+  for(o=0;o<4;o++){
+    if(mate(S,o,s))continue;
+    res=0;
+    for(j=0;j<4;j++){
+      q=S.pos[o][j];
+      if(q===-1){res++;continue;}
+      if(q<0||q>=100)continue;
+      d=(p-q+N)%N;
+      if(d>=1&&d<=13&&d!==4)t+=1;
+      if((q-p+N)%N===4)t+=1;
+    }
+    if(res>0&&p===BASE[o])t+=2;
+  }
+  if(t>3)t=3;
+  return t*(2+0.12*val(s,p));
+}
+/* تقييم الوضع من عين لاعب: حجار جهته موجبة وحجار الخصوم سالبة */
+function evalFor(S,seat){
+  var v=0,s,i,w=solo(S)?Math.min(1,1.5/Math.max(1,nAct(S)-1)):1;
+  for(s=0;s<4;s++){
+    for(i=0;i<4;i++){
+      if(S.pos[s][i]===-2)continue;
+      if(mate(S,s,seat)){v+=val(s,S.pos[s][i]);v-=risk(S,s,i);}
+      else{v-=w*val(s,S.pos[s][i]);v+=w*0.4*risk(S,s,i);}
+    }
+  }
+  return v;
+}
+function evalTeam(S,tm){return evalFor(S,tm);}
+function wins(S,seat){return solo(S)?done(S,seat):(done(S,seat&1)&&done(S,(seat&1)+2));}
+/* noise = مقدار العشوائية في اختيار البوت: كل ما قلّ صار أدقّ (المستوى الصعب قريب من الصفر) */
+function botMove(S,noise,rng){
+  var ms=legalMoves(S);if(!ms.length)return null;
+  var seat=S.turn,R=S.rules,KP=keepTable(R),best=null,bs=-1e18,x,m,sc,r,z;
+  var me=ctl(S,seat),res=0,allDrop=true;
+  for(x=0;x<4;x++)if(S.pos[me][x]===-1)res++;
+  for(x=0;x<ms.length;x++)if(ms[x].k!=='drop'){allDrop=false;break;}
+  if(allDrop){
+    for(x=0;x<ms.length;x++){
+      r=rank(ms[x].c);sc=-KP[r];
+      if(res>0&&R.cards[r].exit)sc-=6;
+      sc+=rng()*0.01*(1+noise);
+      if(sc>bs){bs=sc;best=ms[x];}
+    }
+    return best;
+  }
+  var base=evalFor(S,seat);
+  for(x=0;x<ms.length;x++){
+    m=ms[x];r=rank(m.c);
+    if(m.k==='drop'){sc=base-1.5-(res>0&&R.cards[r].exit?6*0.35:0);}
+    else if(m.k==='burn'){sc=base+9;for(z=0;z<4;z++)sc+=0.02*val(m.v,S.pos[m.v][z]);}   // يحرّق الخصم الأقرب للفوز
+    else{
+      var S2=lite(S);applyBoard(S2,m,[],seat);
+      sc=evalFor(S2,seat);
+      if(wins(S2,seat))sc+=1e6;
+    }
+    sc-=KP[r]*0.35;
+    sc+=rng()*noise;
+    if(sc>bs){bs=sc;best=m;}
+  }
+  return best;
+}
+/* قيمة ورقة للاعب الحين (أعلى تحسّن تعطيه + قيمة الاحتفاظ بها) — للتبادل */
+function cardScore(S,seat,c){
+  var tmp=[],KP=keepTable(S.rules),base=evalFor(S,seat),best=-30,x,sc;
+  genCard(S,seat,c,tmp);
+  for(x=0;x<tmp.length;x++){
+    if(tmp[x].k==='burn')sc=9;
+    else{var S2=lite(S);applyBoard(S2,tmp[x],[],seat);sc=evalFor(S2,seat)-base;if(wins(S2,seat))sc+=1e5;}
+    if(sc>best)best=sc;
+  }
+  return best+KP[rank(c)]*0.35;
+}
+/* حركات ورقة وحدة لو كانت بيد لاعب (تُحسب من اللوح بس) */
+function cardMoves(S,seat,c){var o=[];if(S.burned[seat])return o;genCard(S,seat,c,o);return o;}
+/* أي ورقة يعطيها from لشريكه to: أكثر وحدة تنفع الشريك وتضرّني أقل */
+function bestGift(S,from,to){
+  var h=S.hands[from],best=-1,bs=-1e18,x,sc;
+  for(x=0;x<h.length;x++){
+    sc=cardScore(S,to,h[x])-0.6*cardScore(S,from,h[x]);
+    if(sc>bs){bs=sc;best=h[x];}
+  }
+  return best;
+}
+/* البوت يطلب التبادل إذا كان معلّق (ما عنده إلا الرمي) */
+function botWantsExchange(S,seat){
+  if(!canExchange(S,seat))return false;
+  var ms=legalMoves(S);
+  for(var x=0;x<ms.length;x++)if(ms[x].k!=='drop')return false;
+  return true;
+}
+
+/* فحص سلامة الحالة — يُستعمل للحفظ المحلي وللاختبارات */
+function validate(S){
+  try{
+    var s,i,p,seen={},cells={},n=0,a,x,c,R,M;
+    if(!S||typeof S!=='object'||!S.rules)return 'rules';
+    if(JSON.stringify(sanitizeRules(S.rules))!==JSON.stringify(S.rules))return 'rules';
+    R=S.rules;M=R.marbles;
+    if(!Array.isArray(S.act)||S.act.length!==4)return 'act';
+    var na=0;for(s=0;s<4;s++){if(S.act[s]!==true&&S.act[s]!==false)return 'act';if(S.act[s])na++;}
+    if(na<2||(na<4&&R.mode!=='solo'))return 'act';
+    if(!Array.isArray(S.pos)||S.pos.length!==4)return 'pos';
+    for(s=0;s<4;s++){
+      if(!Array.isArray(S.pos[s])||S.pos[s].length!==4)return 'pos'+s;
+      for(i=0;i<4;i++){
+        p=S.pos[s][i];
+        if(p!==(p|0))return 'posv';
+        if(i>=M||!S.act[s]){if(p!==-2)return 'unused';continue;}
+        if(!(p===-1||(p>=0&&p<N)||(p>=100&&p<=103)))return 'posr';
+        if(p>=0){var key=p<N?'t'+p:'s'+s+'_'+p;if(cells[key])return 'dup '+key;cells[key]=1;}
+      }
+    }
+    a=[S.hands&&S.hands[0],S.hands&&S.hands[1],S.hands&&S.hands[2],S.hands&&S.hands[3],S.deck,S.fire];
+    for(x=0;x<a.length;x++){
+      if(!Array.isArray(a[x]))return 'cards';
+      for(i=0;i<a[x].length;i++){c=a[x][i];if(c!==(c|0)||c<0||c>51||seen[c])return 'card '+c;seen[c]=1;n++;}
+    }
+    if(n!==52)return 'count '+n;
+    if(!(S.turn>=0&&S.turn<=3&&S.turn===(S.turn|0)))return 'turn';
+    if(!(S.starter>=0&&S.starter<=3&&S.starter===(S.starter|0))||!S.act[S.starter])return 'starter';
+    for(x=0;x<4;x++)if(!S.act[x]&&(S.hands[x].length||S.burned[x]||S.kills[x]||S.xch[x]))return 'inactive';
+    if(!(S.dealNo>=0&&S.dealNo<R.deals.length&&S.dealNo===(S.dealNo|0)))return 'dealNo';
+    if(!Array.isArray(S.burned)||S.burned.length!==4)return 'burned';
+    for(x=0;x<4;x++){if(S.burned[x]!==true&&S.burned[x]!==false)return 'burned';if(S.burned[x]&&!S.hands[x].length)return 'burned empty';}
+    if(!(S.winner===-1||(S.winner>=0&&S.winner<=(R.mode==='solo'?3:1)&&S.winner===(S.winner|0))))return 'winner';
+    if(R.mode==='solo'&&S.winner>=0&&!S.act[S.winner])return 'winner';
+    if(S.winner<0&&!S.hands[S.turn].length)return 'empty hand';
+    if(!Array.isArray(S.kills)||S.kills.length!==4)return 'kills';
+    for(x=0;x<4;x++)if(S.kills[x]!==(S.kills[x]|0)||S.kills[x]<0)return 'kills';
+    if(S.moves!==(S.moves|0)||S.moves<0)return 'moves';
+    if(!Array.isArray(S.xch)||S.xch.length!==4)return 'xch';
+    for(x=0;x<4;x++)if(S.xch[x]!==(S.xch[x]|0)||S.xch[x]<0||S.xch[x]>5)return 'xch';
+    if(S.xTurn!==(S.xTurn|0)||S.xTurn<-1||S.xTurn>S.moves)return 'xTurn';
+    if(S.stall!==(S.stall|0)||S.stall<0||S.stall>STALL||S.stall>S.moves)return 'stall';
+    return '';
+  }catch(e){return 'ex';}
+}
+
+/* هندسة اللوح الخشبي المثمّن: مسار على شكل X — لكل لاعب قاعدة + 18 خانة (19×4=76)
+   الوحدات: المركز (0,0)، نصف عرض اللوح 380، المسافة بين الخانات 36 */
+var GEO=(function(){
+  var s=36,a=s/Math.SQRT2,d=2*s+5*a,T=[],k,t,q;
+  T.push([-2*s-5*a,-d-5*a]);                                        // القاعدة (طرف الذراع)
+  for(k=1;k<=4;k++)T.push([-2*s-(5-k)*a,-d-(5-k)*a]);               // 1..4 نزول مائل للداخل
+  for(k=5;k<=9;k++)T.push([(k-7)*s,-d]);                            // 5..9 الصف المستقيم
+  for(k=10;k<=14;k++)T.push([2*s+(k-9)*a,-d-(k-9)*a]);              // 10..14 طلوع مائل للخارج
+  for(k=15;k<=18;k++)T.push([2*s+5*a+(k-14)*a,-d-5*a+(k-14)*a]);    // 15..18 رأس الذراع
+  function rot(c,n){var x=c[0],y=c[1],z;while(n-->0){z=x;x=-y;y=z;}return [x,y];}
+  var SEGROT=[2,3,0,1];          // مقطع المسار: تحت، يسار، فوق، يمين
+  var RN=[2,1,0,3];              // دوران ذراع كل مقعد (المرجع: المقعد 2 فوق-يسار)
+  var TRACK=[];for(t=0;t<N;t++)TRACK.push(rot(T[t%19],SEGROT[(t/19)|0]));
+  var e=rot(T[17],3),LANE=[],HOME=[],C=-107.5;
+  for(k=0;k<4;k++){LANE.push([e[0]+(k+1)*a,e[1]+(k+1)*a]);HOME.push([C+(k-1.5)*a,C-(k-1.5)*a]);}
+  var SAFE=[],RES=[],PAD=[];
+  for(q=0;q<4;q++){
+    SAFE.push(LANE.map(function(c){return rot(c,RN[q]);}));
+    RES.push(HOME.map(function(c){return rot(c,RN[q]);}));
+    PAD.push(rot([C,C],RN[q]));
+  }
+  return {HALF:380,S:s,OCT:197,T:T,RN:RN,SEGROT:SEGROT,TRACK:TRACK,SAFE:SAFE,RES:RES,PAD:PAD,rot:rot};
+})();
+
+return {pathOf:pathOf,N:N,BASE:BASE,DEALS:DEALS,STALL:STALL,stallWinner:stallWinner,GEO:GEO,rank:rank,suit:suit,team:team,partner:partner,rel:rel,entry:entry,
+  newGame:newGame,legalMoves:legalMoves,applyMove:applyMove,moveKey:moveKey,botMove:botMove,
+  ctl:ctl,done:done,validate:validate,evalTeam:evalTeam,evalFor:evalFor,
+  defRules:defRules,defCards:defCards,sanitizeRules:sanitizeRules,sameRules:sameRules,migrate:migrate,
+  T:T,mate:mate,partnerOf:partnerOf,nextAct:nextAct,normAct:normAct,sideSeats:sideSeats,sideDone:sideDone,splitN:splitN,dests:dests,board:board,
+  canExchange:canExchange,applyExchange:applyExchange,cardMoves:cardMoves,bestGift:bestGift,botWantsExchange:botWantsExchange,cardScore:cardScore};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=JK;
+  return JK;
+})();
+
+/* جاكارو أونلاين — غرفة Durable Object (مصدرها هنا، وتُدمج في worker.js بأداة tools/embed-worker.py)
+   ──────────────────────────────────────────────────────────────────────────────────
+   الخادم حَكَم كامل: يحتفظ بالحالة الكاملة (ورق الكل والشدّة) ولا يرسل لكل لاعب إلا
+   نسخته المنقّحة — ورقه هو، وورق غيره حسب قانون «الكشف» فقط. العميل يرسل نيّته
+   (حركة بمفتاحها، طلب تبادل، رد على تبادل) ومحرك اللعبة نفسه (JKE) يتحقق ويرفض.
+
+   على نمط غرفة المزاد: سبات (acceptWebSocket) + منبّه واحد (setAlarm) يجمع دور البوت
+   ومهلة اللاعب وتنظيف الغرفة، والنبضة يردّها الرَّنتايم بلا إيقاظ. قواعد «الألعاب
+   الأونلاين» الثابتة مطبّقة من البداية:
+     • المقعد الفاضي يلعبه بوت. ومن طُرد أو طلع وسط اللعب يكمّل مقعده بوت (الأحجار
+       على اللوح ما تختفي) — فالطرد ما يجمّد الدور ولا يصير فوزًا لأحد.
+     • المنقطع لا يجمّد أحدًا: بعد مهلة قصيرة يلعب عنه البوت دوره، ويرجع يكمّل بنفسه
+       أول ما يرجع. ومن خلص وقته وهو حاضر يُلعب عنه بحركة بوت.
+     • طلب التبادل مع شريك إنسان له مهلة؛ لو ما ردّ = رفض. والشريك الغائب/البوت يرد
+       بأفضل ورقة (نفس منطق البوت بلا نت).
+     • رقم الحالة (seq) مع كل نيّة يمنع حركة متأخرة من حالة قديمة.
+     • الفائز يقرّره الخادم من اللوح ويُسجَّل للحسابات (recordResults) مرة واحدة. */
+
+const JKR_TURN_MS = 45000;        // دور اللاعب الحاضر
+const JKR_ASK_MS = 20000;         // رد الشريك على طلب التبادل
+const JKR_GONE_MS = 7000;         // المنقطع: البوت يلعب عنه بعد هذي المهلة
+const JKR_BOT_MS = 700;           // تفكير البوت بعد ما تخلص حركة اللي قبله على الشاشة
+const JKR_START_MS = 1500;        // أول دور بعد التوزيع
+const JKR_LOBBY_GRACE_MS = 60000; // مقعد المنقطع محفوظ في الردهة
+const JKR_MAX_ROOM_SEATS = 30;    // سقف سجلّ اللاعبين (يمنع تضخّم التخزين)
+const JKR_MIN_HUMANS = 2;
+const JKR_LEVELS = { easy: 60, mid: 16, hard: 0.6 };
+const JKR_BOTS = ['سلطان', 'تركي', 'فهد', 'نورة'];
+
+function jkrRand() {
+  const b = new Uint32Array(1);
+  crypto.getRandomValues(b);
+  return b[0] / 4294967296;
+}
+/* المقاعد الشغّالة حسب عدد اللاعبين (نفس اللعبة بلا نت): ٢ = وجهًا لوجه، ٣ = المقعد المقابل لك فاضي */
+function jkrAct(np) {
+  if (np === 2) return [true, false, true, false];
+  if (np === 3) return [true, true, false, true];
+  return [true, true, true, true];
+}
+function jkrDefaultCfg() {
+  return { np: 4, level: 'mid', rules: JKE.defRules(), rname: 'الكلاسيكية' };
+}
+/* قوانين لا تنلعب (ما فيه ورقة تنزّل، أو ما فيه مشي لقدّام) — اللعبة بلا نت تمنع حفظها */
+function jkrRulesPlayable(R) {
+  let exit = false, fwd = false;
+  for (let r = 1; r <= 13; r++) {
+    const c = R.cards[r];
+    if (c.exit) exit = true;
+    if (c.sweep || c.split || c.swap || (c.steps || []).some(n => n > 0)) fwd = true;
+  }
+  return exit && fwd;
+}
+/* زمن عرض الحركة عند اللاعبين تقريبًا — البوت اللي بعدها ينتظره حتى ما تتراكم الحركات */
+function jkrAnimMs(ev) {
+  let t = 300;
+  for (const e of ev || []) {
+    if (e.e === 'card') t += (e.k === 'drop' || e.k === 'burn') ? 900 : 650;
+    else if (e.e === 'move') t += e.from === -1 ? 650 : 150 + 100 * ((e.path && e.path.length) || 1);
+    else if (e.e === 'kill') t += 900;
+    else if (e.e === 'swap') t += 750;
+    else if (e.e === 'burn') t += 500;
+    else if (e.e === 'again') t += 450;
+    else if (e.e === 'deal') t += 750;
+    else if (e.e === 'xch') t += 1100;
+  }
+  return Math.min(t, 7000);
+}
+
+/* ── إحصائيات المباراة (نفس حساب اللعبة بلا نت: مين أكل مين، الحرق، اللقطات) ── */
+function jkrNewStats() {
+  const z = () => [0, 0, 0, 0];
+  return { k: [z(), z(), z(), z()], burn: [z(), z(), z(), z()], safe: z(), xch: z(), again: z(), swaps: z(), mom: [] };
+}
+function jkrMoment(ST, sc, k, s, v, n) {
+  ST.mom.push({ sc: Math.round(sc * 10) / 10, k, s, v, n: n | 0 });
+  ST.mom.sort((a, b) => b.sc - a.sc);
+  if (ST.mom.length > 10) ST.mom.length = 10;
+}
+function jkrTrack(ST, S, ev, seat, before) {
+  const N = JKE.N;
+  const kills = ev.filter(e => e.e === 'kill');
+  const enemy = kills.filter(e => !JKE.mate(S, e.s, e.by));
+  for (const k of kills) ST.k[k.by][k.s]++;
+  for (const e of ev) {
+    if (e.e === 'move' && e.from < 100 && e.to >= 100) ST.safe[seat]++;
+    if (e.e === 'burn') { ST.burn[e.by][e.victim]++; jkrMoment(ST, 16, 'burn', seat, e.victim, 0); }
+    if (e.e === 'again') ST.again[seat]++;
+    if (e.e === 'swap') {
+      ST.swaps[seat]++;
+      const a = e.a, gain = (JKE.rel(a.s, a.to) - JKE.rel(a.s, before[a.s][a.i]) + N) % N;
+      if (gain >= 40 && gain < N - 10) jkrMoment(ST, 14 + gain / 5, 'swap', seat, -1, gain);
+    }
+  }
+  if (enemy.length >= 2) jkrMoment(ST, 60 + 15 * enemy.length, 'multi', seat, -1, enemy.length);
+  else if (enemy.length === 1) {
+    const k0 = enemy[0], r = k0.from >= 0 && k0.from < N ? JKE.rel(k0.s, k0.from) : 0;
+    if (r >= 56) jkrMoment(ST, 36 + (r - 56), 'near', seat, k0.s, Math.max(1, 74 - r));
+    else jkrMoment(ST, 10 + r / 10, 'kill', seat, k0.s, 0);
+  }
+  for (const k of kills) if (JKE.mate(S, k.s, k.by)) jkrMoment(ST, 28, 'own', k.by, k.s, 0);
+  if (ev.some(e => e.e === 'win')) jkrMoment(ST, 8, 'last', seat, -1, 0);
+}
+
+/* ── ما يشوفه كل مقعد ── */
+function jkrSees(S, me, s) {
+  if (s === me) return true;
+  const R = S.rules;
+  if (R.reveal === 'all') return true;
+  return R.reveal === 'partner' && R.mode !== 'solo' && me >= 0 && ((me + 2) & 3) === s;
+}
+function jkrRedact(S, me) {
+  const o = JSON.parse(JSON.stringify(S));
+  for (let s = 0; s < 4; s++) if (!jkrSees(S, me, s)) o.hands[s] = o.hands[s].map(() => -1);
+  o.deck = o.deck.map(() => -1);
+  return o;
+}
+/* الحركة المعلنة: الورقة اللي انلعبت مكشوفة للكل (تروح للنار)، والتبادل لصاحبيه فقط */
+function jkrRedactLast(L, S, me) {
+  if (!L) return null;
+  const o = JSON.parse(JSON.stringify(L));
+  if (o.kind === 'xch' && o.ev && o.ev[0]) {
+    const e = o.ev[0], mine = me === e.a || me === e.b;
+    if (!mine && !jkrSees(S, me, e.a)) e.ca = -1;
+    if (!mine && !jkrSees(S, me, e.b)) e.cb = -1;
+  }
+  return o;
+}
+
+export class JackarooRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    try {
+      this.state.setWebSocketAutoResponse(
+        new WebSocketRequestResponsePair('{"type":"hb"}', '{"type":"hb-ok"}')
+      );
+    } catch {}
+    this.state.blockConcurrencyWhile(async () => {
+      this.room = (await this.state.storage.get('room')) || null;
+    });
+  }
+
+  /* ── التخزين والمنبّه ── */
+  async persist() {
+    if (!this.room) return;
+    this.room.lastSeen = Date.now();
+    try { await this.state.storage.put('room', this.room); } catch {}
+    await this.arm();
+  }
+  async arm() {
+    if (!this.room) return;
+    const now = Date.now();
+    let next = (this.room.lastSeen || now) + ROOM_TTL_MS;
+    if (next <= now) next = now + ROOM_TTL_MS;
+    if (this.room.tick) next = Math.min(next, Math.max(this.room.tick, now + 20));
+    try { await this.state.storage.setAlarm(next); } catch {}
+  }
+  async alarm() {
+    if (!this.room) return;
+    const now = Date.now();
+    if (this.room.tick && now >= this.room.tick - 60) {
+      this.room.tick = 0;
+      try {
+        if (this.room.phase === 'lobby') await this.pruneLobby();
+        else await this.step();
+      } catch {}
+      if (this.room) {
+        if (this.room.tick && this.room.tick <= Date.now() + 20) this.room.tick = Date.now() + 30000;
+        await this.arm();
+      }
+      return;
+    }
+    const idle = now - (this.room.lastSeen || 0);
+    if (idle >= ROOM_TTL_MS && this.state.getWebSockets().length === 0) {
+      await this.state.storage.deleteAll();
+      this.room = null;
+      return;
+    }
+    await this.arm();
+  }
+
+  wsOf(id) {
+    for (const ws of this.state.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {};
+      if (a.id === id) return ws;
+    }
+    return null;
+  }
+  send(ws, o) { try { ws.send(JSON.stringify(o)); } catch {} }
+
+  uniqueName(raw) {
+    const n = cleanName(raw) || 'لاعب';
+    const taken = new Set((this.room.players || []).filter(p => !p.kicked && !p.left).map(p => p.name));
+    if (!taken.has(n)) return n;
+    for (let i = 2; i < 60; i++) if (!taken.has(n + ' ' + i)) return n + ' ' + i;
+    return n + ' ' + (100 + Math.floor(jkrRand() * 900));
+  }
+  newPlayer(name, url) {
+    const p = {
+      id: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+      name: this.uniqueName(name),
+      seatToken: crypto.randomUUID().replace(/-/g, ''),
+      connected: true,
+    };
+    this.noteAccount(url, p);
+    return p;
+  }
+  playerById(id) { return id ? (this.room.players || []).filter(p => p.id === id)[0] || null : null; }
+  here(id) { const p = this.playerById(id); return !!p && p.connected !== false && !p.kicked && !p.left; }
+  /* من له مكان في الغرفة (يُحسب للسعة): لا المطرود ولا الخارج، ولا منقطع ردهةٍ خلصت مهلته */
+  present() { return (this.room.players || []).filter(p => !p.kicked && !p.left); }
+  inGame(p) { const G = this.room.G; return !!(G && G.ids.indexOf(p.id) >= 0); }
+  compact() {
+    const R = this.room;
+    R.players = R.players.filter(p => !(p.kicked || p.left) || (R.phase !== 'lobby' && this.inGame(p)));
+  }
+
+  /* ── المقاعد في الردهة: كل حاضر له مقعد شغّال، والترتيب يحفظه المضيف ── */
+  placeAll() {
+    const R = this.room, act = jkrAct(R.cfg.np);
+    const live = new Set(this.present().map(p => p.id));
+    for (let s = 0; s < 4; s++) if (!act[s] || !live.has(R.seats[s])) R.seats[s] = '';
+    for (const p of this.present()) {
+      if (R.seats.indexOf(p.id) >= 0) continue;
+      const free = [0, 1, 2, 3].filter(s => act[s] && !R.seats[s])[0];
+      if (free === undefined) break;
+      R.seats[free] = p.id;
+    }
+  }
+  capacity() { return jkrAct(this.room.cfg.np).filter(Boolean).length; }
+
+  /* ── الإنشاء والاتصال ── */
+  async fetch(request) {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/create' && request.method === 'POST') {
+      let body = {};
+      try { body = await request.json(); } catch {}
+      if (!body || typeof body !== 'object') body = {};
+      if (this.room && (this.room.players || []).some(p => p.connected !== false && !p.kicked && !p.left)) {
+        return new Response('room-exists', { status: 409 });
+      }
+      const code = String(body.roomCode || '').toUpperCase();
+      const cfg = jkrDefaultCfg();
+      if (body.rules && typeof body.rules === 'object') {
+        try { const R = JKE.sanitizeRules(body.rules); if (jkrRulesPlayable(R)) { cfg.rules = R; cfg.rname = cleanText(body.rname, 24) || 'قوانين خاصة'; } } catch {}
+      }
+      if (body.np === 2 || body.np === 3 || body.np === 4) cfg.np = body.np;
+      if (typeof body.level === 'string' && JKR_LEVELS[body.level] !== undefined) cfg.level = body.level;
+      this.room = {
+        code, phase: 'lobby', players: [], hostId: '', cfg, seats: ['', '', '', ''],
+        G: null, gameNo: 0, tick: 0, lastSeen: Date.now(),
+      };
+      const host = this.newPlayer(body.name, url);
+      this.room.players.push(host);
+      this.room.hostId = host.id;
+      this.placeAll();
+      await this.persist();
+      return Response.json({ roomCode: code, seatToken: host.seatToken, id: host.id });
+    }
+
+    if (request.headers.get('Upgrade') !== 'websocket') {
+      return new Response('expected-websocket', { status: 426 });
+    }
+    if (!this.room || !this.room.code) {
+      return this.refuse('ما فيه غرفة بهذا الرمز — تأكد منه أو أنشئ غرفة جديدة', 'notfound');
+    }
+
+    const R = this.room;
+    const token = url.searchParams.get('token') || '';
+    const name = url.searchParams.get('name') || 'لاعب';
+    let me = token ? this.seatByToken(token) : null;
+    if (me && me.left) me = null;
+
+    if (!me) {
+      if (R.phase === 'play') return this.refuse('اللعبة بدأت — انتظر الجولة الجاية', 'started');
+      this.compact();
+      if (this.present().length >= this.capacity()) {
+        /* مقعد محفوظ لمنقطع (غير المضيف) لا يقفل الغرفة في وجه داخلٍ حاضر */
+        const ghost = R.players.filter(p => p.connected === false && !p.kicked && !p.left && p.id !== R.hostId)
+          .sort((a, b) => (a.goneAt || 0) - (b.goneAt || 0))[0];
+        if (ghost) { R.players.splice(R.players.indexOf(ghost), 1); this.placeAll(); }
+      }
+      if (this.present().length >= this.capacity() || R.players.length >= JKR_MAX_ROOM_SEATS) {
+        return this.refuse('الغرفة ممتلئة', 'full');
+      }
+    }
+
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    this.state.acceptWebSocket(server);
+
+    if (me) {
+      me.connected = true;
+      delete me.goneAt;
+      this.noteAccount(url, me);
+    } else {
+      me = this.newPlayer(name, url);
+      R.players.push(me);
+      if (!R.hostId) R.hostId = me.id;
+      this.placeAll();
+    }
+
+    /* استلام المقعد بجيل (sid): حدث إغلاق المقبس القديم يصل متأخرًا فلا يطفئ الجديد */
+    me.sid = ((me.sid || 0) + 1) >>> 0;
+    for (const old of this.state.getWebSockets()) {
+      if (old === server) continue;
+      const oa = old.deserializeAttachment() || {};
+      if (oa.id === me.id) { try { old.close(1000, 'takeover'); } catch {} }
+    }
+    server.serializeAttachment({ id: me.id, sid: me.sid });
+    this.migrateHost();
+    if (R.phase === 'lobby') this.scheduleLobby();
+    /* رجوع لاعب لغرفة واقفة (غاب الجميع) يعيد تشغيل الإيقاع */
+    if (R.phase === 'play' && R.G) { this.settle(); this.schedule(); }
+    await this.persist();
+
+    this.send(server, {
+      type: 'welcome',
+      roomCode: R.code,
+      seatToken: me.seatToken,
+      id: me.id,
+      hostId: R.hostId,
+    });
+    this.pushAll();
+    await this.flushRecord();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /* رفضٌ برسالة ثم إغلاق (مقبس السبات يُقفل قبل 101 فلا يصل إغلاقه) */
+  refuse(message, reason) {
+    const p = new WebSocketPair();
+    const client = p[0], server = p[1];
+    server.accept();
+    try { server.send(JSON.stringify({ type: 'error', message })); } catch {}
+    try { server.close(1000, reason); } catch {}
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /* ───────────────────────── منطق المباراة ───────────────────────── */
+  seatHuman(s) { const G = this.room.G; return !!G.ids[s] && !G.out[s]; }
+  goneSince(s, since) {
+    const p = this.playerById(this.room.G.ids[s]);
+    return Math.max((p && p.goneAt) || 0, since || 0);
+  }
+  anyoneHere() {
+    const G = this.room.G;
+    return !!G && G.ids.some((id, s) => id && !G.out[s] && this.here(id));
+  }
+
+  applyMv(seat, mv, auto) {
+    const G = this.room.G, S = G.S;
+    const before = S.pos.map(a => a.slice());
+    const ev = JKE.applyMove(S, mv, jkrRand);         // يرمي لو الحركة غير قانونية
+    jkrTrack(G.ST, S, ev, seat, before);
+    if (ev.some(e => e.e === 'deal')) G.dealMark++;
+    G.seq++;
+    const pub = { c: mv.c, k: mv.k, p: mv.p || [] };
+    if (mv.w) pub.w = mv.w;
+    if (mv.v !== undefined) pub.v = mv.v;
+    G.last = { seq: G.seq, kind: 'move', seat, mv: pub, ev, auto: auto || '' };
+    G.ask = null;
+    G.turnAt = Date.now() + jkrAnimMs(ev);
+  }
+  autoMove(seat, why) {
+    const G = this.room.G, S = G.S;
+    let mv = null;
+    try { mv = JKE.botMove(S, JKR_LEVELS[this.room.cfg.level] ?? 16, jkrRand); } catch { mv = null; }
+    if (!mv) { const ms = JKE.legalMoves(S); mv = ms[0] || null; }
+    if (!mv) { this.finish('stuck'); return false; }
+    this.applyMv(seat, mv, why);
+    return true;
+  }
+  doExchange(from, give, get) {
+    const G = this.room.G;
+    const ev = JKE.applyExchange(G.S, from, give, get);   // يرمي لو غير مسموح
+    G.ST.xch[from]++;
+    G.seq++;
+    G.last = { seq: G.seq, kind: 'xch', seat: from, ev };
+    G.turnAt = Date.now() + jkrAnimMs(ev);
+  }
+  refused(a) {
+    const G = this.room.G;
+    G.seq++;
+    G.last = { seq: G.seq, kind: 'xno', seat: a.from, to: a.to };
+    G.turnAt = Date.now();
+  }
+
+  /* يُشغّل كل ما استحق حتى الاستقرار: بوت جاه دوره، منقطع خلصت مهلته، حاضر خلص وقته،
+     طلب تبادل انتهت مهلته. لا يبقى دور ينتظر من لن يرد (درس طرد صاحب الدور). */
+  settle() {
+    const R = this.room, G = R.G;
+    if (R.phase !== 'play' || !G) return false;
+    let changed = false;
+    for (let guard = 0; guard < 300; guard++) {
+      const S = G.S;
+      if (S.winner >= 0) { this.finish(''); changed = true; break; }
+      if (!this.anyoneHere()) { if (!G.paused) { G.paused = true; changed = true; } break; }
+      const now = Date.now();
+      if (G.paused) {
+        G.paused = false; changed = true;
+        G.turnAt = Math.max(G.turnAt || 0, now);
+        if (G.ask) G.ask.at = now;
+      }
+      if (G.ask) {
+        const a = G.ask, to = a.to;
+        const partnerBot = !this.seatHuman(to) || (!this.here(G.ids[to]) && now >= this.goneSince(to, a.at) + JKR_GONE_MS - 30);
+        if (partnerBot) {
+          G.ask = null;
+          let get = -1;
+          try { get = JKE.bestGift(S, to, a.from); } catch {}
+          try { this.doExchange(a.from, a.give, get); } catch { this.refused(a); }
+          changed = true; continue;
+        }
+        if (now >= a.at + JKR_ASK_MS - 30) { G.ask = null; this.refused(a); changed = true; continue; }
+        break;
+      }
+      const seat = S.turn;
+      if (this.seatHuman(seat)) {
+        if (!this.here(G.ids[seat])) {
+          if (now >= this.goneSince(seat, G.turnAt) + JKR_GONE_MS - 30) { if (!this.autoMove(seat, 'away')) break; changed = true; continue; }
+          break;
+        }
+        if (now >= G.turnAt + JKR_TURN_MS - 30) { if (!this.autoMove(seat, 'late')) break; changed = true; continue; }
+        break;
+      }
+      /* مقعد بوت (أو إنسان طلع وكمّله بوت) */
+      if (now < G.turnAt + JKR_BOT_MS - 30) break;
+      if (G.xAsk[seat] !== G.dealMark && JKE.botWantsExchange(S, seat)) {
+        G.xAsk[seat] = G.dealMark;
+        const p = (seat + 2) & 3;
+        const give = JKE.bestGift(S, seat, p);
+        if (this.seatHuman(p) && this.here(G.ids[p])) {
+          G.ask = { from: seat, to: p, give, at: now, bot: true };
+          G.seq++;
+          G.last = { seq: G.seq, kind: 'ask', seat, to: p };
+          changed = true; break;
+        }
+        try { this.doExchange(seat, give, JKE.bestGift(S, p, seat)); changed = true; continue; } catch {}
+      }
+      if (!this.autoMove(seat, 'bot')) break;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /* أقرب موعد عمل */
+  nextWake() {
+    const R = this.room, G = R && R.G;
+    if (!R || R.phase !== 'play' || !G || G.paused || !this.anyoneHere()) return 0;
+    if (G.ask) {
+      const to = G.ask.to;
+      let t = G.ask.at + JKR_ASK_MS;
+      if (this.seatHuman(to) && !this.here(G.ids[to])) t = Math.min(t, this.goneSince(to, G.ask.at) + JKR_GONE_MS);
+      return t;
+    }
+    const seat = G.S.turn;
+    if (this.seatHuman(seat)) {
+      if (!this.here(G.ids[seat])) return this.goneSince(seat, G.turnAt) + JKR_GONE_MS;
+      return G.turnAt + JKR_TURN_MS;
+    }
+    return G.turnAt + JKR_BOT_MS;
+  }
+  schedule() {
+    const R = this.room;
+    if (!R) return;
+    if (R.phase === 'play') R.tick = this.nextWake() || 0;
+    else if (R.phase === 'lobby') this.scheduleLobby();
+    else R.tick = 0;
+  }
+
+  finish(ended) {
+    const R = this.room, G = R.G;
+    G.ended = ended || '';
+    R.phase = 'over';
+    R.tick = 0;
+    G.ask = null;
+    if (!G.recorded && !ended && G.S.winner >= 0) {
+      G.recorded = true;
+      const w = G.S.winner, solo = G.S.rules.mode === 'solo';
+      const seats = solo ? [w] : [w, w + 2];
+      G.winIds = seats.map(s => G.ids[s]).filter((id, k) => id && !G.out[seats[k]]);
+      G.recordNow = true;
+    }
+  }
+  async flushRecord() {
+    const G = this.room && this.room.G;
+    if (!G || !G.recordNow) return;
+    G.recordNow = false;
+    try { await this.state.storage.put('room', this.room); } catch {}
+    try { await this.recordResults(G.winIds || []); } catch {}
+  }
+
+  async step() {
+    const R = this.room;
+    if (!R || !R.G || R.phase !== 'play') return;
+    const changed = this.settle();
+    this.schedule();
+    await this.persist();
+    if (changed) this.pushAll();
+    await this.flushRecord();
+  }
+
+  /* ── العرض: كل مقعد يشوف نسخته ── */
+  viewFor(p) {
+    const R = this.room, G = R.G;
+    const v = {
+      type: 'state', phase: R.phase, code: R.code, hostId: R.hostId, id: p ? p.id : '',
+      cfg: { np: R.cfg.np, level: R.cfg.level, rname: R.cfg.rname, rules: R.cfg.rules },
+      seats: R.seats.slice(),
+      players: this.present().map(q => ({ id: q.id, name: q.name, connected: q.connected !== false })),
+      g: null,
+    };
+    if (G) {
+      const me = p ? G.ids.indexOf(p.id) : -1;
+      const now = Date.now();
+      let wait = null;
+      if (R.phase === 'play' && !G.paused) {
+        if (G.ask) wait = { seat: G.ask.to, left: Math.max(0, G.ask.at + JKR_ASK_MS - now) };
+        else if (this.seatHuman(G.S.turn) && this.here(G.ids[G.S.turn])) {
+          wait = { seat: G.S.turn, left: Math.max(0, G.turnAt + JKR_TURN_MS - now), from: Math.max(0, G.turnAt - now) };
+        }
+      }
+      v.g = {
+        no: R.gameNo, seq: G.seq, me, names: G.names.slice(),
+        human: G.ids.map(id => !!id), out: G.out.slice(),
+        conn: G.ids.map((id, s) => !!id && !G.out[s] && this.here(id)),
+        S: jkrRedact(G.S, me),
+        last: jkrRedactLast(G.last, G.S, me),
+        ask: G.ask ? { from: G.ask.from, to: G.ask.to } : null,
+        wait, paused: !!G.paused, ended: G.ended || '',
+        ST: R.phase === 'over' ? G.ST : null,
+      };
+    }
+    return v;
+  }
+  pushAll() {
+    for (const ws of this.state.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {};
+      const p = this.playerById(a.id);
+      if (!p || p.kicked || p.left) continue;
+      if (a.sid && p.sid && a.sid !== p.sid) continue;
+      this.send(ws, this.viewFor(p));
+    }
+  }
+
+  /* ── الردهة: مقاعد المنقطعين المحفوظة ── */
+  scheduleLobby() {
+    const R = this.room;
+    let t = 0;
+    for (const p of R.players || []) {
+      if (p.connected !== false || !p.goneAt || p.kicked || p.left) continue;
+      const e = p.goneAt + JKR_LOBBY_GRACE_MS;
+      if (!t || e < t) t = e;
+    }
+    R.tick = t;
+  }
+  async pruneLobby() {
+    const R = this.room, now = Date.now();
+    if (R.phase !== 'lobby') return;
+    const before = R.players.length;
+    R.players = R.players.filter(p =>
+      !(p.connected === false && (!p.goneAt || now - p.goneAt >= JKR_LOBBY_GRACE_MS - 60)));
+    this.migrateHost();
+    this.placeAll();
+    this.scheduleLobby();
+    await this.persist();
+    if (R.players.length !== before) this.pushAll();
+  }
+
+  /* ── بدء مباراة ── */
+  begin() {
+    const R = this.room;
+    R.players = R.players.filter(p => p.connected !== false && !p.kicked && !p.left);
+    if (!R.players.some(p => p.id === R.hostId)) this.migrateHost();
+    this.placeAll();
+    const act = jkrAct(R.cfg.np);
+    const ids = [0, 1, 2, 3].map(s => (act[s] && R.seats[s] && this.here(R.seats[s])) ? R.seats[s] : '');
+    if (ids.filter(Boolean).length < JKR_MIN_HUMANS) return false;
+    const names = ids.map(id => { const p = this.playerById(id); return p ? p.name : ''; });
+    const taken = new Set(names.filter(Boolean));
+    const pool = JKR_BOTS.filter(n => !taken.has(n));
+    for (let s = 0; s < 4; s++) {
+      if (!act[s] || ids[s]) continue;
+      let n = pool.shift() || 'بوت';
+      if (taken.has(n)) { let k = 2; while (taken.has(n + ' ' + k)) k++; n = n + ' ' + k; }
+      taken.add(n);
+      names[s] = n;
+    }
+    let S;
+    try { S = JKE.newGame(jkrRand, R.cfg.rules, act); } catch { return false; }
+    R.gameNo = (R.gameNo || 0) + 1;
+    R.G = {
+      S, ids, names, out: [false, false, false, false],
+      seq: 1, last: null, turnAt: Date.now() + JKR_START_MS, ask: null,
+      xAsk: [-1, -1, -1, -1], xTry: [-1, -1, -1, -1], dealMark: 0,
+      ST: jkrNewStats(), ended: '', paused: false, recorded: false,
+    };
+    R.phase = 'play';
+    R.tick = 0;
+    this.settle();
+    this.schedule();
+    return true;
+  }
+
+  /* خروجٌ من اللعبة (طرد أو انسحاب): في الردهة يُشطب، ووسط اللعب يكمّل مقعده بوت */
+  dropFromGame(p) {
+    const R = this.room, G = R.G;
+    const i = R.players.indexOf(p);
+    if (R.phase === 'lobby' || !G || G.ids.indexOf(p.id) < 0) {
+      if (i >= 0) R.players.splice(i, 1);
+      this.placeAll();
+      if (R.phase === 'lobby') this.scheduleLobby();
+      return;
+    }
+    const s = G.ids.indexOf(p.id);
+    G.out[s] = true;
+    if (R.phase === 'play') {
+      if (G.ask && G.ask.from === s && !G.ask.bot) { const a = G.ask; G.ask = null; this.refused(a); }
+      this.settle(); this.schedule();
+    }
+    if (R.phase === 'over') { if (i >= 0) R.players.splice(i, 1); this.placeAll(); }
+  }
+
+  async kickPlayer(targetId) {
+    const v = (this.room.players || []).filter(p => p.id === targetId)[0];
+    if (!v) return;
+    v.kicked = true; v.connected = false;
+    v.seatToken = 'kicked-' + crypto.randomUUID().replace(/-/g, '');
+    const ws = this.wsOf(targetId);
+    if (ws) {
+      this.send(ws, { type: 'error', message: 'طردك المضيف من الغرفة' });
+      try { ws.close(1000, 'kicked'); } catch {}
+    }
+    this.dropFromGame(v);
+    this.migrateHost();
+    await this.persist();
+    this.pushAll();
+    await this.flushRecord();
+  }
+
+  /* ── الرسائل ── */
+  async webSocketMessage(ws, raw) {
+    if (!this.room) return;
+    if (typeof raw !== 'string') return;
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.type !== 'string' || m.type === 'hb') return;
+
+    const a = ws.deserializeAttachment() || {};
+    const me = this.playerById(a.id);
+    if (!me || me.kicked || me.left) return;
+    if (a.sid && me.sid && a.sid !== me.sid) return;       // مقبس قديم لنفس المقعد
+    if (!this.allowMsg(me.id)) return;
+
+    const R = this.room;
+    const isHost = R.hostId === me.id;
+
+    if (m.type === 'sync') return this.send(ws, this.viewFor(me));
+
+    if (m.type === 'cfg') {
+      if (!isHost) return this.send(ws, { type: 'error', message: 'المضيف وحده يغيّر الإعدادات' });
+      if (R.phase === 'play') return;
+      const next = Object.assign({}, R.cfg);
+      if (m.np === 2 || m.np === 3 || m.np === 4) {
+        if (this.present().length > jkrAct(m.np).filter(Boolean).length) {
+          return this.send(ws, { type: 'error', message: 'فيه لاعبين أكثر من المقاعد — اطرد أحد أول' });
+        }
+        next.np = m.np;
+      }
+      if (typeof m.level === 'string' && JKR_LEVELS[m.level] !== undefined) next.level = m.level;
+      if (m.rules && typeof m.rules === 'object') {
+        let Rr = null;
+        try { Rr = JKE.sanitizeRules(m.rules); } catch { Rr = null; }
+        if (!Rr || !jkrRulesPlayable(Rr)) return this.send(ws, { type: 'error', message: 'هذي القوانين ما تنلعب — لازم ورقة تنزّل وورقة تمشي لقدّام' });
+        next.rules = Rr;
+        next.rname = cleanText(m.rname, 24) || 'قوانين خاصة';
+      }
+      R.cfg = next;
+      this.placeAll();
+      await this.persist();
+      this.pushAll();
+      return;
+    }
+
+    if (m.type === 'seat') {
+      if (R.phase === 'play') return;
+      const to = m.to;
+      const act = jkrAct(R.cfg.np);
+      if (!Number.isInteger(to) || to < 0 || to > 3 || !act[to]) return;
+      const who = (isHost && typeof m.id === 'string') ? this.playerById(m.id) : me;
+      if (!who || who.kicked || who.left) return;
+      const from = R.seats.indexOf(who.id);
+      if (from < 0 || from === to) return;
+      const occ = R.seats[to];
+      if (occ && !isHost) return this.send(ws, { type: 'error', message: 'المقعد مأخوذ — المضيف يقدر يبدّل' });
+      R.seats[to] = who.id;
+      R.seats[from] = occ || '';
+      await this.persist();
+      this.pushAll();
+      return;
+    }
+
+    if (m.type === 'start' || m.type === 'again') {
+      if (!isHost) return this.send(ws, { type: 'error', message: 'المضيف وحده يبدأ' });
+      if ((m.type === 'start' && R.phase !== 'lobby') || (m.type === 'again' && R.phase !== 'over')) return;
+      if (!this.begin()) {
+        if (m.type === 'again') { R.phase = 'lobby'; R.G = null; R.tick = 0; this.placeAll(); this.scheduleLobby(); }
+        this.send(ws, { type: 'error', message: m.type === 'again' ? 'تحتاج لاعبًا ثانيًا على الأقل — رجعنا للغرفة' : 'تحتاج لاعبًا ثانيًا على الأقل — ادعُ أحد بالرابط' });
+      }
+      await this.persist();
+      this.pushAll();
+      return;
+    }
+
+    if (m.type === 'lobby') {
+      if (!isHost || R.phase !== 'over') return;
+      R.players = R.players.filter(p => p.connected !== false && !p.kicked && !p.left);
+      this.migrateHost();
+      R.phase = 'lobby'; R.G = null; R.tick = 0;
+      this.placeAll();
+      this.scheduleLobby();
+      await this.persist();
+      this.pushAll();
+      return;
+    }
+
+    if (m.type === 'leave') {
+      me.left = true; me.connected = false;
+      me.seatToken = 'left-' + crypto.randomUUID().replace(/-/g, '');
+      this.dropFromGame(me);
+      this.migrateHost();
+      try { ws.close(1000, 'left'); } catch {}
+      await this.persist();
+      this.pushAll();
+      await this.flushRecord();
+      return;
+    }
+
+    if (m.type === 'move' || m.type === 'xch' || m.type === 'xans') return this.act(ws, me, m);
+  }
+
+  async act(ws, me, m) {
+    const R = this.room, G = R.G;
+    if (R.phase !== 'play' || !G) return;
+    const s = G.ids.indexOf(me.id);
+    if (s < 0 || G.out[s]) return;
+    const S = G.S;
+    const reject = (code) => this.send(ws, Object.assign({}, this.viewFor(me), { type: 'rejected', code }));
+    /* رقم الحالة يمنع نيّة متأخرة: حركة اختارها على حالة قديمة (مثلًا البوت لعب عنه
+       بعد ما خلص وقته) كانت بتنحسب على الدور اللي بعده */
+    if (m.seq !== G.seq) return reject('stale');
+
+    if (m.type === 'move') {
+      if (S.turn !== s || G.ask) return reject('turn');
+      if (typeof m.key !== 'string' || m.key.length > 200) return reject('bad');
+      const mv = JKE.legalMoves(S).filter(x => JKE.moveKey(x) === m.key)[0];
+      if (!mv) return reject('illegal');
+      this.applyMv(s, mv, '');
+    } else if (m.type === 'xch') {
+      if (S.turn !== s || G.ask) return reject('turn');
+      if (!JKE.canExchange(S, s) || G.xTry[s] === S.moves) return reject('xch');
+      if (!Number.isInteger(m.give) || S.hands[s].indexOf(m.give) < 0) return reject('bad');
+      G.xTry[s] = S.moves;
+      const p = (s + 2) & 3;
+      if (this.seatHuman(p) && this.here(G.ids[p])) {
+        G.ask = { from: s, to: p, give: m.give, at: Date.now(), bot: false };
+        G.seq++;
+        G.last = { seq: G.seq, kind: 'ask', seat: s, to: p };
+      } else {
+        try { this.doExchange(s, m.give, JKE.bestGift(S, p, s)); } catch { return reject('xch'); }
+      }
+    } else if (m.type === 'xans') {
+      const a = G.ask;
+      if (!a || a.to !== s) return reject('ask');
+      if (m.card === null) { G.ask = null; this.refused(a); }
+      else {
+        if (!Number.isInteger(m.card) || S.hands[s].indexOf(m.card) < 0) return reject('bad');
+        G.ask = null;
+        try { this.doExchange(a.from, a.give, m.card); } catch { this.refused(a); }
+      }
+    }
+    this.settle();
+    this.schedule();
+    await this.persist();
+    this.pushAll();
+    await this.flushRecord();
+  }
+
+  /* المضيف ينتقل لأقدم حاضر متصل */
+  migrateHost() {
+    const R = this.room, list = R.players || [], now = Date.now();
+    const here = p => p && p.connected !== false && !p.kicked && !p.left;
+    const waiting = p => p && R.phase === 'lobby' && p.connected === false && !p.kicked && !p.left
+      && p.goneAt && now - p.goneAt < JKR_LOBBY_GRACE_MS;
+    const host = list.filter(p => p.id === R.hostId)[0];
+    if (here(host) || waiting(host)) return false;
+    const next = list.filter(here)[0];
+    if (!next || next.id === R.hostId) return false;
+    R.hostId = next.id;
+    return true;
+  }
+
+  /* راية «متصل» المحفوظة لا تُصدَّق بعد إعادة الإقلاع (bootSweep). وسط المباراة نسجّل لحظة الغياب
+     (البوت يلعب عنه بعد المهلة ويرجع لمقعده متى ما رجع). في الردهة لا: مضيف ما رجع بعد النشرة
+     ما يحبس الغرفة دقيقة — الاستضافة لأول راجع، ومقعده له لو رجع بتوكنه (مثل بقية الغرف). */
+  onBootGhost(p, now) { if (this.room.phase !== 'lobby' && !p.goneAt) p.goneAt = now; }
+  maybeAdvanceOnDisconnect() {
+    if (!this.room || this.room.phase !== 'play') return null;
+    return this.step();
+  }
+
+  async webSocketClose(ws) {
+    if (!this.room) return;
+    const a = ws.deserializeAttachment() || {};
+    const p = this.playerById(a.id);
+    if (!p) return;
+    if (a.sid && p.sid && a.sid !== p.sid) return;
+    if (p.kicked || p.left) return;
+    p.connected = false;
+    p.goneAt = Date.now();
+    if (this.room.phase === 'lobby') this.scheduleLobby();
+    this.migrateHost();
+    if (this.room.phase === 'play') { this.settle(); this.schedule(); }
+    await this.persist();
+    this.pushAll();
+    await this.flushRecord();
+  }
+  async webSocketError(ws) { return this.webSocketClose(ws); }
+}
+applyRoomCommon(JackarooRoom, 'jackaroo');
+/* ==== JACKAROO-END ==== */
 
 /* ============================ Durable Object ============================ */
 export class ShifraRoom {
